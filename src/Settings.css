@@ -1,0 +1,131 @@
+
+.settings-page {
+  padding: 30px;
+  width: 100%;
+}
+
+.settings-page > h1 {
+  font-size: 30px;
+  color: #25263b;
+  margin: 12px 0;
+}
+
+.settings-subtitle {
+  font-size: 16px;
+  color: #77798c;
+  margin-bottom: 28px;
+}
+
+.settings-section {
+  background: white;
+  border: 1px solid #e9e9f1;
+  border-radius: 15px;
+  padding: 25px;
+  margin-bottom: 20px;
+  max-width: 900px;
+}
+
+.settings-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.settings-section-heading > svg {
+  color: #7963ed;
+  width: 23px;
+  height: 23px;
+}
+
+.settings-section-heading h2 {
+  font-size: 18px;
+  color: #292a40;
+  margin: 0 0 5px;
+}
+
+.settings-section-heading p {
+  font-size: 14px;
+  color: #85859a;
+  margin: 0;
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-form label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #45465a;
+  margin-top: 8px;
+}
+
+.settings-form input,
+.settings-section select {
+  width: 100%;
+  max-width: 450px;
+  padding: 12px 14px;
+  border: 1px solid #e2e3ec;
+  border-radius: 9px;
+  font-size: 15px;
+  outline: none;
+  background: white;
+  color: #333449;
+}
+
+.settings-form input:focus,
+.settings-section select:focus {
+  border-color: #7963ed;
+}
+
+.settings-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 450px;
+  font-size: 15px;
+  color: #45465a;
+}
+
+.settings-toggle input {
+  width: 19px;
+  height: 19px;
+  accent-color: #7963ed;
+  cursor: pointer;
+}
+
+.settings-security-note {
+  color: #77798c;
+  font-size: 14px;
+}
+
+.settings-save-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 22px;
+  border: none;
+  border-radius: 9px;
+  background: #7963ed;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.settings-save-button:hover {
+  background: #6550d5;
+}
+
+@media (max-width: 600px) {
+  .settings-page {
+    padding: 18px;
+  }
+
+  .settings-section {
+    padding: 18px;
+  }
+}

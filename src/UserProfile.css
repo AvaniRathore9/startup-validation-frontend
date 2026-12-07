@@ -1,0 +1,230 @@
+
+.profile-page {
+  padding: 30px;
+  max-width: 1100px;
+  margin: 0 auto;
+  color: #20213a;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.profile-header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 7px;
+  letter-spacing: -0.6px;
+}
+
+.profile-header p {
+  color: #85869a;
+  margin: 0;
+  font-size: 14px;
+}
+
+.profile-edit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 21px;
+  background: linear-gradient(135deg, #7465e8, #5948cf);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(99, 81, 214, 0.2);
+  transition: 0.2s ease;
+}
+
+.profile-edit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(99, 81, 214, 0.3);
+}
+
+.profile-card {
+  max-width: 760px;
+  background: #ffffff;
+  border: 1px solid #ececf4;
+  border-radius: 18px;
+  padding: 35px;
+  box-shadow: 0 8px 30px rgba(30, 30, 70, 0.05);
+}
+
+.profile-avatar {
+  width: 115px;
+  height: 115px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #eeeaff, #dcd6ff);
+  color: #6655d9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 5px solid #f5f3ff;
+  box-shadow: 0 4px 14px rgba(99, 81, 214, 0.12);
+  margin-bottom: 15px;
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-card h2 {
+  font-size: 22px;
+  margin: 0 0 7px;
+  font-weight: 700;
+  color: #25243b;
+}
+
+.profile-card > p {
+  display: inline-block;
+  margin: 0 0 28px;
+  padding: 5px 13px;
+  border-radius: 20px;
+  background: #f0edff;
+  color: #6755d8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.photo-upload {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  background: #f1efff;
+  color: #6554d5;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.photo-upload:hover {
+  background: #e5e0ff;
+}
+
+.profile-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 20px;
+  border-top: 1px solid #eeeeF4;
+  padding-top: 25px;
+}
+
+.profile-form label {
+  color: #55566c;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 7px;
+}
+
+.profile-form input,
+.profile-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #e4e4ee;
+  border-radius: 9px;
+  background: #fafaff;
+  color: #292941;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: 0.2s ease;
+}
+
+.profile-form input:focus,
+.profile-form textarea:focus {
+  border-color: #7665e8;
+  box-shadow: 0 0 0 3px rgba(118, 101, 232, 0.1);
+  background: #ffffff;
+}
+
+.profile-form input:disabled,
+.profile-form textarea:disabled {
+  background: #f7f7fb;
+  color: #696a7c;
+  cursor: default;
+  opacity: 1;
+}
+
+.profile-form label:nth-last-of-type(1),
+.profile-form textarea {
+  grid-column: 1 / -1;
+}
+
+.profile-form textarea {
+  min-height: 115px;
+  resize: vertical;
+}
+
+/* Dark mode */
+body.dark-theme .profile-page {
+  color: #f9fafb;
+}
+
+body.dark-theme .profile-card {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+body.dark-theme .profile-card h2,
+body.dark-theme .profile-form label {
+  color: #f9fafb;
+}
+
+body.dark-theme .profile-form input,
+body.dark-theme .profile-form textarea {
+  background: #374151;
+  border-color: #4b5563;
+  color: #f9fafb;
+}
+
+body.dark-theme .profile-form input:disabled,
+body.dark-theme .profile-form textarea:disabled {
+  background: #303b4b;
+  color: #cbd5e1;
+}
+
+body.dark-theme .profile-header p {
+  color: #cbd5e1;
+}
+
+/* Mobile responsive */
+@media (max-width: 650px) {
+  .profile-page {
+    padding: 18px;
+  }
+
+  .profile-header {
+    align-items: flex-start;
+    gap: 15px;
+    flex-direction: column;
+  }
+
+  .profile-card {
+    padding: 22px;
+  }
+
+  .profile-form {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-form label,
+  .profile-form input,
+  .profile-form textarea {
+    grid-column: 1 / -1;
+  }
+}

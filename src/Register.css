@@ -1,0 +1,112 @@
+
+.register-page {
+  min-height: 100vh;
+  background: #f4f6fb;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 15px;
+  font-family: Arial, sans-serif;
+}
+
+.register-card {
+  width: 100%;
+  max-width: 470px;
+  background: white;
+  padding: 40px;
+  border-radius: 18px;
+  box-shadow: 0 15px 45px rgba(30, 40, 80, 0.09);
+}
+
+.register-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #172554;
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 30px;
+}
+
+.register-logo {
+  width: 40px;
+  height: 40px;
+  background: #3157a4;
+  color: white;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+}
+
+.register-card h1 {
+  text-align: center;
+  color: #172554;
+  font-size: 27px;
+  margin-bottom: 10px;
+}
+
+.register-subtitle {
+  text-align: center;
+  color: #778198;
+  font-size: 14px;
+  margin-bottom: 28px;
+}
+
+.register-card form label {
+  display: block;
+  color: #34405b;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.register-card form input {
+  width: 100%;
+  height: 46px;
+  border: 1px solid #dce1eb;
+  border-radius: 8px;
+  padding: 0 13px;
+  margin-bottom: 18px;
+  font-size: 14px;
+  outline: none;
+}
+
+.register-card form input:focus {
+  border-color: #3157a4;
+  box-shadow: 0 0 0 3px rgba(49, 87, 164, 0.1);
+}
+
+.register-button {
+  width: 100%;
+  height: 48px;
+  background: #3157a4;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+.register-button:hover {
+  background: #234582;
+}
+
+.register-login {
+  text-align: center;
+  color: #778198;
+  font-size: 13px;
+  margin-top: 23px;
+}
+
+.register-login button {
+  border: none;
+  background: transparent;
+  color: #3157a4;
+  font-weight: 600;
+  cursor: pointer;
+}

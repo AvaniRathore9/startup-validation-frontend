@@ -1,0 +1,97 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #25263b;
+  background: #f7f8fc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+  max-width: none;
+  padding: 0;
+  text-align: left;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* FirstCheck Dark Mode */
+
+body.dark-theme {
+  background: #111827;
+  color: #f9fafb;
+}
+
+body.dark-theme #root {
+  background: #111827;
+  color: #f9fafb;
+}
+
+body.dark-theme .panel,
+body.dark-theme .stat-card,
+body.dark-theme .subscription-card,
+body.dark-theme .settings-section,
+body.dark-theme .admin-welcome,
+body.dark-theme .admin-stat-card {
+  background: #1f2937;
+  border-color: #374151;
+  color: #f9fafb;
+}
+
+body.dark-theme h1,
+body.dark-theme h2,
+body.dark-theme h3,
+body.dark-theme strong,
+body.dark-theme label {
+  color: #f9fafb;
+}
+
+body.dark-theme p,
+body.dark-theme span {
+  color: #cbd5e1;
+}
+
+body.dark-theme input,
+body.dark-theme select,
+body.dark-theme textarea {
+  background: #374151;
+  color: #ffffff;
+  border-color: #4b5563;
+}
+
+body.dark-theme table th,
+body.dark-theme table td {
+  border-color: #374151;
+  color: #e5e7eb;
+}
+
+body.dark-theme .admin-sidebar {
+  background: #1f2937;
+  border-color: #374151;
+}
+

@@ -1,0 +1,127 @@
+
+.subscription-page {
+  padding: 30px;
+  width: 100%;
+}
+
+.subscription-page h1 {
+  font-size: 30px;
+  margin: 12px 0;
+  color: #25263b;
+}
+
+.subscription-subtitle {
+  color: #77798c;
+  font-size: 16px;
+  margin-bottom: 30px;
+}
+
+.subscription-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+  max-width: 1000px;
+}
+
+.subscription-card {
+  background: white;
+  border: 1px solid #e9e9f1;
+  border-radius: 18px;
+  padding: 30px;
+  box-shadow: 0 5px 20px rgba(30, 30, 60, 0.04);
+}
+
+.subscription-card.premium {
+  border: 2px solid #7963ed;
+  background: linear-gradient(180deg, #faf9ff, #ffffff);
+}
+
+.plan-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0edff;
+  color: #7963ed;
+  margin-bottom: 20px;
+}
+
+.subscription-card h2 {
+  font-size: 22px;
+  margin-bottom: 15px;
+}
+
+.subscription-card h1 {
+  font-size: 34px;
+  color: #25263b;
+}
+
+.subscription-card h1 span {
+  font-size: 14px;
+  font-weight: 400;
+  color: #85859a;
+}
+
+.subscription-card > p {
+  color: #77798c;
+  margin: 12px 0 22px;
+  font-size: 14px;
+}
+
+.subscription-card ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 28px;
+}
+
+.subscription-card li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  color: #4b4c60;
+  font-size: 15px;
+}
+
+.subscription-card li svg {
+  width: 18px;
+  height: 18px;
+  color: #16a36a;
+  flex-shrink: 0;
+}
+
+.plan-button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.plan-button.current {
+  background: #f0eff7;
+  color: #77798c;
+  cursor: default;
+}
+
+.plan-button.upgrade {
+  background: #7963ed;
+  color: white;
+}
+
+.plan-button.upgrade:hover {
+  background: #6550d5;
+}
+
+@media (max-width: 750px) {
+  .subscription-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .subscription-page {
+    padding: 20px;
+  }
+}

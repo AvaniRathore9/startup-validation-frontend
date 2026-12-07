@@ -1,0 +1,237 @@
+
+.idea-page {
+  width: 100%;
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: 34px 40px 50px;
+}
+
+.back-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: #777991;
+  font-size: 12px;
+  padding: 0;
+  margin-bottom: 28px;
+}
+
+.idea-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.idea-heading-icon {
+  width: 53px;
+  height: 53px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  color: #795fdf;
+  background: #eeeaff;
+}
+
+.idea-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #8268df;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.idea-heading h1 {
+  font: 700 25px 'Plus Jakarta Sans', sans-serif;
+  color: #292a40;
+  margin: 6px 0;
+}
+
+.idea-heading p {
+  color: #9295a7;
+  font-size: 12px;
+  margin: 0;
+}
+
+.idea-form {
+  background: white;
+  border: 1px solid #eceef4;
+  border-radius: 13px;
+  padding: 27px;
+  box-shadow: 0 5px 22px rgba(34, 35, 60, .025);
+}
+
+.form-section-title {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid #f0f0f5;
+}
+
+.form-section-title > span {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: #795fdf;
+  background: #f0edff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.form-section-title h3 {
+  margin: 0 0 4px;
+  font: 700 13px 'Plus Jakarta Sans', sans-serif;
+  color: #36374b;
+}
+
+.form-section-title p {
+  margin: 0;
+  font-size: 10px;
+  color: #999bac;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+  min-width: 0;
+}
+
+.form-field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #48495e;
+}
+
+.form-field label span,
+.idea-form-footer p span {
+  color: #df727c;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #e6e7ef;
+  border-radius: 8px;
+  padding: 12px 13px;
+  color: #36374b;
+  background: white;
+  font: 11px 'DM Sans', sans-serif;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  border-color: #927be9;
+  box-shadow: 0 0 0 3px #927be91a;
+}
+
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+  color: #b1b3c0;
+}
+
+.form-field textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.form-field small {
+  color: #a0a2b1;
+  font-size: 9px;
+}
+
+.form-two-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.second-section { margin-top: 12px; }
+
+.idea-form-footer {
+  border-top: 1px solid #f0f0f5;
+  padding-top: 20px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.idea-form-footer p {
+  font-size: 10px;
+  color: #999bac;
+}
+
+.idea-primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 17px;
+  background: #755de0;
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.idea-primary-button:hover { background: #6047ce; }
+
+.success-card {
+  max-width: 520px;
+  margin: 80px auto;
+  padding: 40px;
+  text-align: center;
+  background: white;
+  border: 1px solid #eceef4;
+  border-radius: 14px;
+}
+
+.success-icon {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  color: #32a77b;
+  background: #e8f7ef;
+}
+
+.success-card h1 {
+  font: 700 21px 'Plus Jakarta Sans', sans-serif;
+  color: #292a40;
+}
+
+.success-card p {
+  color: #85889b;
+  font-size: 12px;
+  line-height: 1.7;
+  margin-bottom: 23px;
+}
+
+@media (max-width: 760px) {
+  .idea-page { padding: 25px 16px 40px; }
+  .idea-form { padding: 19px; }
+  .form-two-columns { grid-template-columns: 1fr; gap: 0; }
+  .idea-heading h1 { font-size: 21px; }
+  .idea-form-footer { align-items: flex-start; flex-direction: column; }
+  .idea-form-footer button { width: 100%; }
+  .success-card { margin: 40px auto; padding: 25px; }
+}
