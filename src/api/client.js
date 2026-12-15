@@ -85,4 +85,9 @@ export const api = {
   getAdminDashboard: () => apiRequest("/api/admin/dashboard"),
   getAdminUsers: () => apiRequest("/api/admin/users"),
   getAdminIdeas: () => apiRequest("/api/admin/ideas"),
+
+  // Multi-language translation
+  getSupportedLanguages: () => apiRequest("/api/translate/languages"),
+  translateTexts: (targetLang, texts) =>
+    apiRequest("/api/translate", { method: "POST", body: { targetLang, texts } }),
 };

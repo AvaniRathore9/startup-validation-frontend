@@ -1,8 +1,9 @@
 import { useState } from "react";
 import "./Login.css";
 import { api } from "./api/client.js";
+import LanguageSwitcher from "./components/LanguageSwitcher.jsx";
 
-function Login({ onLogin, onRegisterClick }) {
+function Login({ onLogin, onRegisterClick, onBackToHome }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -33,7 +34,7 @@ function Login({ onLogin, onRegisterClick }) {
     <div className="login-page">
       <div className="login-container">
         <div className="login-left">
-          <div className="login-brand">
+          <div className="login-brand" data-no-translate="true">
             <div className="brand-icon">F</div>
             <span>FirstCheck</span>
           </div>
@@ -54,6 +55,34 @@ function Login({ onLogin, onRegisterClick }) {
 
         <div className="login-right">
           <div className="login-form-wrapper">
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: onBackToHome ? "space-between" : "flex-end",
+                gap: "12px",
+                marginBottom: "14px",
+              }}
+            >
+              {onBackToHome && (
+                <button
+                  type="button"
+                  onClick={onBackToHome}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    padding: 0,
+                    color: "#5b43d6",
+                    fontSize: "13px",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  <span aria-hidden="true" data-no-translate="true">←</span> Back to home
+                </button>
+              )}
+              <LanguageSwitcher variant="compact" />
+            </div>
             <h2>Welcome back</h2>
             <p className="login-subtitle">
               Sign in to continue to your account.

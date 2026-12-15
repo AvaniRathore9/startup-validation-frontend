@@ -1,9 +1,11 @@
 import "./Settings.css";
 import { useEffect, useState } from "react";
-import { User, Bell, Palette, Save, Lock } from "lucide-react";
+import { User, Bell, Palette, Save, Lock, Globe } from "lucide-react";
 import { api } from "./api/client.js";
+import { useLanguage } from "./i18n/LanguageContext.jsx";
 
 export default function Settings({ onUserUpdated }) {
+  const { language, languages, setLanguage } = useLanguage();
   const [settings, setSettings] = useState({
     fullName: "",
     email: "",
@@ -46,6 +48,7 @@ export default function Settings({ onUserUpdated }) {
         fullName: settings.fullName,
         notificationsEnabled: settings.notificationsEnabled,
         theme: settings.theme,
+        preferredLanguage: language,
       });
       document.body.classList.toggle("dark-theme", settings.theme === "Dark");
       if (res?.user && onUserUpdated) onUserUpdated(res.user);
@@ -147,6 +150,28 @@ export default function Settings({ onUserUpdated }) {
         >
           <option>Light</option>
           <option>Dark</option>
+        </select>
+      </div>
+
+      <div className="settings-section">
+        <div className="settings-section-heading">
+          <Globe />
+          <div>
+            <h2>Language</h2>
+            <p>Translate the entire website into your preferred language.</p>
+          </div>
+        </div>
+
+        <select
+          value={language}
+          onChange={(e) => setLanguage(e.target.value)}
+          data-no-translate="true"
+        >
+          {languages.map((lang) => (
+            <option key={lang.code} value={lang.code} data-no-translate="true">
+              {lang.nativeName} ({lang.name})
+            </option>
+          ))}
         </select>
       </div>
 

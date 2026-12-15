@@ -5,12 +5,16 @@ import {
   Lightbulb,
   LogOut,
   TrendingUp,
+  Menu,
+  X,
 } from "lucide-react";
 import "./AdminDashboard.css";
 import { api } from "./api/client.js";
+import LanguageSwitcher from "./components/LanguageSwitcher.jsx";
 
 function AdminDashboard({ onLogout }) {
   const [active, setActive] = useState("Overview");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [dashboard, setDashboard] = useState(null);
   const [users, setUsers] = useState([]);
   const [ideas, setIdeas] = useState([]);
@@ -25,7 +29,16 @@ function AdminDashboard({ onLogout }) {
 
   useEffect(() => {
     if (active === "Users" && users.length === 0) {
-      api.getAdminUsers().then(setUsers).catch(() => {});
+      api
+        .getAdminUsers()
+        .then((res) =>
+          setUsers(
+            (Array.isArray(res) ? res : []).filter(
+              (u) => String(u?.role || "USER").toUpperCase() !== "ADMIN"
+            )
+          )
+        )
+        .catch(() => {});
     }
     if (active === "Ideas" && ideas.length === 0) {
       api.getAdminIdeas().then(setIdeas).catch(() => {});
@@ -41,17 +54,34 @@ function AdminDashboard({ onLogout }) {
 
   return (
     <div className="admin-layout">
-      <aside className="admin-sidebar">
-        <h2>FirstCheck<span>.</span></h2>
+      {menuOpen && (
+        <div
+          className="admin-sidebar-backdrop"
+          onClick={() => setMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+      <aside className={`admin-sidebar ${menuOpen ? "open" : ""}`}>
+        <div className="admin-sidebar-top">
+          <h2 data-no-translate="true">FirstCheck<span>.</span></h2>
+          <button
+            type="button"
+            className="admin-sidebar-close"
+            onClick={() => setMenuOpen(false)}
+            aria-label="Close menu"
+          >
+            <X size={19} />
+          </button>
+        </div>
         <p className="admin-label">ADMIN PANEL</p>
 
-        <button onClick={() => setActive("Overview")}>
+        <button onClick={() => { setActive("Overview"); setMenuOpen(false); }}>
           <LayoutDashboard size={18} /> Overview
         </button>
-        <button onClick={() => setActive("Users")}>
+        <button onClick={() => { setActive("Users"); setMenuOpen(false); }}>
           <Users size={18} /> Manage Users
         </button>
-        <button onClick={() => setActive("Ideas")}>
+        <button onClick={() => { setActive("Ideas"); setMenuOpen(false); }}>
           <Lightbulb size={18} /> Submitted Ideas
         </button>
 
@@ -62,11 +92,24 @@ function AdminDashboard({ onLogout }) {
 
       <main className="admin-main">
         <header className="admin-header">
-          <div>
-            <h1>{active}</h1>
-            <p>Live FirstCheck platform metrics from TiDB Cloud.</p>
+          <div className="admin-header-left">
+            <button
+              type="button"
+              className="admin-mobile-menu"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open admin menu"
+            >
+              <Menu size={22} />
+            </button>
+            <div>
+              <h1>{active}</h1>
+              <p>Live FirstCheck platform metrics from TiDB Cloud.</p>
+            </div>
           </div>
-          <div className="admin-avatar">A</div>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexShrink: 0 }}>
+            <LanguageSwitcher variant="topbar" />
+            <div className="admin-avatar" data-no-translate="true">A</div>
+          </div>
         </header>
 
         {error && (
@@ -117,8 +160,8 @@ function AdminDashboard({ onLogout }) {
                 <tbody>
                   {users.map((u) => (
                     <tr key={u.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                      <td style={{ padding: 8 }}>{u.fullName}</td>
-                      <td style={{ padding: 8 }}>{u.email}</td>
+                      <td style={{ padding: 8 }} data-no-translate="true">{u.fullName}</td>
+                      <td style={{ padding: 8 }} data-no-translate="true">{u.email}</td>
                       <td style={{ padding: 8 }}>{u.role}</td>
                       <td style={{ padding: 8 }}>{u.subscriptionPlan}</td>
                     </tr>
@@ -148,7 +191,7 @@ function AdminDashboard({ onLogout }) {
                       <td style={{ padding: 8 }}>{i.name}</td>
                       <td style={{ padding: 8 }}>{i.category}</td>
                       <td style={{ padding: 8 }}>{i.location || "India"}</td>
-                      <td style={{ padding: 8 }}>{i.ownerEmail}</td>
+                      <td style={{ padding: 8 }} data-no-translate="true">{i.ownerEmail}</td>
                     </tr>
                   ))}
                 </tbody>

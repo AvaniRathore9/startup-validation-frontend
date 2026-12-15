@@ -110,3 +110,28 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+@media (max-width: 560px) {
+  .register-page {
+    padding: 12px;
+    align-items: flex-start;
+  }
+
+  .register-card {
+    padding: 22px 18px;
+    border-radius: 14px;
+  }
+
+  .register-brand {
+    font-size: 21px;
+    margin-bottom: 18px;
+  }
+
+  .register-card h1 {
+    font-size: 23px;
+  }
+
+  .register-subtitle {
+    margin-bottom: 20px;
+  }
+}

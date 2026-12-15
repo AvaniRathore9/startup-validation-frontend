@@ -28,6 +28,7 @@
 .idea-heading-icon {
   width: 53px;
   height: 53px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   border-radius: 14px;
@@ -77,6 +78,7 @@
 .form-section-title > span {
   width: 34px;
   height: 34px;
+  flex-shrink: 0;
   border-radius: 9px;
   display: grid;
   place-items: center;
@@ -362,6 +364,8 @@
   border-radius: 10px;
   padding: 14px;
   background: white;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .live-competitor-card h5 {
@@ -371,6 +375,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -397,15 +402,21 @@
 }
 
 @media (max-width: 760px) {
-  .idea-page { padding: 25px 16px 40px; }
-  .idea-form { padding: 19px; }
+  .idea-page { padding: 4px 2px 24px; }
+  .idea-form, .live-results-shell { padding: 16px; }
   .form-two-columns { grid-template-columns: 1fr; gap: 0; }
   .idea-heading h1 { font-size: 21px; }
   .idea-form-footer { align-items: flex-start; flex-direction: column; }
   .idea-form-footer button { width: 100%; }
-  .success-card { margin: 40px auto; padding: 25px; }
+  .success-card { margin: 24px auto; padding: 22px; }
   .live-results-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .live-card-list { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 420px) {
+  .live-results-metrics { grid-template-columns: 1fr; }
+  .idea-heading { align-items: flex-start; }
+  .idea-heading-icon { width: 44px; height: 44px; }
 }
 
 body.dark-theme .idea-page {

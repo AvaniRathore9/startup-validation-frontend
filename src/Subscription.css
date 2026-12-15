@@ -152,6 +152,14 @@
   }
 
   .subscription-page {
+    padding: 4px;
+  }
+
+  .subscription-page h1 {
+    font-size: 24px;
+  }
+
+  .subscription-card {
     padding: 20px;
   }
 }

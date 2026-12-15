@@ -238,7 +238,7 @@
 
 @media (max-width: 750px) {
   .my-ideas-page {
-    padding: 18px;
+    padding: 4px;
   }
 
   .my-ideas-heading {
@@ -246,8 +246,13 @@
     flex-direction: column;
   }
 
+  .my-ideas-heading .primary-button {
+    width: 100%;
+    justify-content: center;
+  }
+
   .my-ideas-heading h1 {
-    font-size: 25px;
+    font-size: 24px;
   }
 
   .idea-summary-grid {

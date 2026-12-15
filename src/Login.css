@@ -203,6 +203,44 @@
     padding: 35px 25px;
   }
 }
+
+@media (max-width: 520px) {
+  .login-page {
+    padding: 10px;
+    align-items: flex-start;
+  }
+
+  .login-container {
+    min-height: auto;
+    border-radius: 14px;
+  }
+
+  .login-left {
+    min-height: auto;
+    padding: 22px 18px;
+  }
+
+  .login-welcome h1 {
+    font-size: 23px;
+    margin: 12px 0;
+  }
+
+  .login-footer {
+    margin-top: 18px;
+  }
+
+  .login-right {
+    padding: 22px 18px;
+  }
+
+  .login-form-wrapper h2 {
+    font-size: 24px;
+  }
+
+  .login-subtitle {
+    margin-bottom: 22px;
+  }
+}
 .password-wrapper {
   position: relative;
   width: 100%;

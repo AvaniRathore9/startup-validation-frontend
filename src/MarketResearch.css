@@ -277,15 +277,16 @@
 
 @media (max-width: 650px) {
   .market-page {
-    padding: 18px;
+    padding: 4px;
   }
 
   .market-heading h1 {
-    font-size: 25px;
+    font-size: 24px;
   }
 
   .market-search {
     flex-wrap: wrap;
+    padding: 14px 16px;
   }
 
   .market-search input {
@@ -303,11 +304,15 @@
 
   .market-chart-panel,
   .market-opportunities {
-    padding: 17px;
+    padding: 16px;
+  }
+
+  .panel-header {
+    flex-wrap: wrap;
   }
 
   .market-chart {
-    height: 240px;
+    height: 230px;
   }
 
   .opportunity-item {

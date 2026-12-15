@@ -18,6 +18,7 @@ import {
   Sparkles,
   Menu,
   Radar,
+  X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import AdminDashboard from "./AdminDashboard.jsx";
@@ -31,10 +32,13 @@ import "./App.css";
 import Competitors from "./Competitors.jsx";
 import Analytics from "./Analytics.jsx";
 import Reports from "./Reports.jsx";
+import LandingPage from "./LandingPage.jsx";
 import Login from "./Login.jsx";
 import Subscription from "./Subscription.jsx";
 import SettingsPage from "./Settings.jsx";
 import { api } from "./api/client.js";
+import LanguageSwitcher from "./components/LanguageSwitcher.jsx";
+import { useLanguage } from "./i18n/LanguageContext.jsx";
 
 const navigation = [
   { label: "Overview", icon: LayoutDashboard },
@@ -47,11 +51,12 @@ const navigation = [
 ];
 
 function App() {
+  const { syncUserLanguage } = useLanguage();
   const [active, setActive] = useState("Overview");
   const [menuOpen, setMenuOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
-  const [showRegister, setShowRegister] = useState(false);
+  const [authView, setAuthView] = useState("landing");
 
   const [ideas, setIdeas] = useState([]);
   const [summary, setSummary] = useState(null);
@@ -85,7 +90,8 @@ function App() {
 
   useEffect(() => {
     document.body.classList.toggle("dark-theme", Boolean(user && user.theme === "Dark"));
-  }, [user]);
+    syncUserLanguage(user);
+  }, [user, syncUserLanguage]);
 
   useEffect(() => {
     if (!user || String(user.role).toUpperCase() === "ADMIN") {
@@ -113,6 +119,7 @@ function App() {
     setCompetitorTargetIdea(null);
     setCompetitorInitialLive(null);
     setActive("Overview");
+    setAuthView("landing");
   };
 
   const handleAuthenticated = (authUser) => {
@@ -137,22 +144,33 @@ function App() {
   }
 
   if (!user) {
-    if (showRegister) {
+    if (authView === "register") {
       return (
         <Register
           onRegister={(registeredUser) => {
             handleAuthenticated(registeredUser);
-            setShowRegister(false);
+            setAuthView("landing");
           }}
-          onBackToLogin={() => setShowRegister(false)}
+          onBackToLogin={() => setAuthView("login")}
+          onBackToHome={() => setAuthView("landing")}
+        />
+      );
+    }
+
+    if (authView === "login") {
+      return (
+        <Login
+          onLogin={handleAuthenticated}
+          onRegisterClick={() => setAuthView("register")}
+          onBackToHome={() => setAuthView("landing")}
         />
       );
     }
 
     return (
-      <Login
-        onLogin={handleAuthenticated}
-        onRegisterClick={() => setShowRegister(true)}
+      <LandingPage
+        onSignIn={() => setAuthView("login")}
+        onGetStarted={() => setAuthView("register")}
       />
     );
   }
@@ -168,17 +186,32 @@ function App() {
 
   return (
     <div className="app-shell">
+      {menuOpen && (
+        <div
+          className="sidebar-backdrop"
+          onClick={() => setMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
       <aside className={`sidebar ${menuOpen ? "sidebar-open" : ""}`}>
         <div className="brand">
           <div className="brand-icon"><Sparkles size={23} /></div>
-          <div>
-            <h2>Firstcheck<span>.</span></h2>
+          <div style={{ flex: 1 }}>
+            <h2 data-no-translate="true">Firstcheck<span>.</span></h2>
             <p>STARTUP INTELLIGENCE</p>
           </div>
+          <button
+            type="button"
+            className="sidebar-close"
+            onClick={() => setMenuOpen(false)}
+            aria-label="Close navigation"
+          >
+            <X size={19} />
+          </button>
         </div>
 
         <div className="workspace">
-          <div className="workspace-avatar">{initials}</div>
+          <div className="workspace-avatar" data-no-translate="true">{initials}</div>
           <div className="workspace-text">
             <strong>My Workspace</strong>
             <small>{planLabel}</small>
@@ -245,8 +278,8 @@ function App() {
             )}
           </div>
           <div>
-            <strong>{displayName}</strong>
-            <small>{user.email}</small>
+            <strong data-no-translate="true">{displayName}</strong>
+            <small data-no-translate="true">{user.email}</small>
           </div>
           <button
             type="button"
@@ -262,12 +295,15 @@ function App() {
       <main className="main-content">
         <header className="topbar">
           <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)}><Menu /></button>
-          <div className="breadcrumb">Workspace <span>/</span> <strong>{active}</strong></div>
+          <div className="breadcrumb">
+            <span className="breadcrumb-prefix">Workspace</span> <span className="breadcrumb-sep">/</span> <strong>{active}</strong>
+          </div>
           <div className="top-actions">
+            <LanguageSwitcher variant="topbar" />
             <button className="icon-button notification" onClick={() => setActive("Reports")}>
               <Bell size={19} />
             </button>
-            <div className="top-avatar" style={{ overflow: "hidden" }}>
+            <div className="top-avatar" style={{ overflow: "hidden" }} data-no-translate="true">
               {user.profilePhoto ? (
                 <img src={user.profilePhoto} alt={displayName} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
               ) : (
@@ -331,7 +367,7 @@ function App() {
               <section className="welcome-row">
                 <div>
                   <div className="eyebrow"><Sparkles size={14} /> YOUR STARTUP COMMAND CENTER</div>
-                  <h1>Welcome, {firstName} <span>✦</span></h1>
+                  <h1>Welcome, <bdi data-no-translate="true">{firstName}</bdi> <span>✦</span></h1>
                   <p>Here is your live startup validation workspace powered by TiDB Cloud.</p>
                 </div>
                 <button className="primary-button" onClick={() => setActive("New Idea")}>

@@ -1,8 +1,9 @@
 import { useState } from "react";
 import "./Register.css";
 import { api } from "./api/client.js";
+import LanguageSwitcher from "./components/LanguageSwitcher.jsx";
 
-function Register({ onRegister, onBackToLogin }) {
+function Register({ onRegister, onBackToLogin, onBackToHome }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -48,7 +49,10 @@ function Register({ onRegister, onBackToLogin }) {
   return (
     <div className="register-page">
       <div className="register-card">
-        <div className="register-brand">
+        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "14px" }}>
+          <LanguageSwitcher variant="compact" />
+        </div>
+        <div className="register-brand" data-no-translate="true">
           <div className="register-logo">F</div>
           <span>FirstCheck</span>
         </div>
@@ -121,6 +125,14 @@ function Register({ onRegister, onBackToLogin }) {
           <button type="button" onClick={onBackToLogin}>
             Sign In
           </button>
+          {onBackToHome && (
+            <>
+              {" · "}
+              <button type="button" onClick={onBackToHome}>
+                Home
+              </button>
+            </>
+          )}
         </p>
       </div>
     </div>

@@ -142,16 +142,16 @@ export default function Reports({ ideas = [] }) {
         Generate and review real market & 2 km competitor validation reports saved in TiDB.
       </p>
 
-      <div className="panel" style={{ padding: 18, marginBottom: 20 }}>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+      <div className="panel reports-generate-card">
+        <div className="reports-generate-row">
           <select
+            className="reports-generate-select"
             value={effectiveIdeaId}
             onChange={(e) => {
               setSelectedIdeaId(e.target.value);
               const chosen = ideas.find((i) => String(i.id) === e.target.value);
               if (chosen?.location) setTargetCity(extractCityFromLocation(chosen.location));
             }}
-            style={{ padding: "10px 12px", borderRadius: 8, border: "1px solid #e0e3ed", minWidth: 220 }}
           >
             <option value="">-- Custom / General Report --</option>
             {ideas.map((i) => (
@@ -162,13 +162,13 @@ export default function Reports({ ideas = [] }) {
           </select>
 
           <input
+            className="reports-generate-input"
             value={targetCity}
             onChange={(e) => setTargetCity(e.target.value)}
             placeholder="Target city (e.g. Bhopal, Indore)"
-            style={{ padding: "10px 12px", borderRadius: 8, border: "1px solid #e0e3ed", minWidth: 180 }}
           />
 
-          <button className="primary-button" onClick={handleGenerate} disabled={generating}>
+          <button className="primary-button reports-generate-btn" onClick={handleGenerate} disabled={generating}>
             {generating ? <Loader2 size={16} /> : <Plus size={16} />}
             {generating ? "Generating live report..." : "Generate Live Report (2 km)"}
           </button>
@@ -216,7 +216,7 @@ export default function Reports({ ideas = [] }) {
                 <strong>{activeReport.structuredReport.finalAssessment?.opportunityScore ?? "—"}/100</strong>
               </p>
             </div>
-            <div style={{ display: "flex", gap: 8 }}>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <button
                 type="button"
                 className="report-view-button"
@@ -283,7 +283,7 @@ export default function Reports({ ideas = [] }) {
                       <span className="report-status">{report.status}</span>
                     </td>
                     <td>
-                      <div style={{ display: "flex", gap: 8 }}>
+                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                         <button
                           className="report-view-button"
                           onClick={() => handleView(report.id)}

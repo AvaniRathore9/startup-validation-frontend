@@ -309,9 +309,9 @@ export default function Competitors({ initialIdea, initialLiveData, ideas = [] }
 
           <div className="competitor-field">
             <label>City & Radius</label>
-            <div style={{ display: "flex", gap: 8 }}>
+            <div style={{ display: "flex", gap: 8, width: "100%" }}>
               <input
-                style={{ flex: 1 }}
+                style={{ flex: 1, minWidth: 0 }}
                 value={city}
                 onChange={(e) => {
                   setCity(e.target.value);
@@ -323,7 +323,7 @@ export default function Competitors({ initialIdea, initialLiveData, ideas = [] }
               <select
                 value={radiusKm}
                 onChange={(e) => setRadiusKm(Number(e.target.value))}
-                style={{ width: 90 }}
+                style={{ width: 90, flexShrink: 0 }}
               >
                 {RADIUS_OPTIONS_KM.map((km) => (
                   <option key={km} value={km}>

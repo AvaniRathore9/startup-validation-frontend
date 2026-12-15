@@ -201,7 +201,25 @@
   }
 
   .competitors-page {
-    padding: 18px;
+    padding: 4px;
+  }
+
+  .competitors-page h1 {
+    font-size: 24px;
+  }
+
+  .competitor-search input {
+    max-width: 100%;
+  }
+
+  .competitor-actions-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .competitor-actions-row button {
+    width: 100%;
+    justify-content: center;
   }
 
   .competitor-panel,

@@ -122,10 +122,23 @@
 
 @media (max-width: 600px) {
   .settings-page {
-    padding: 18px;
+    padding: 4px;
+  }
+
+  .settings-page > h1 {
+    font-size: 24px;
   }
 
   .settings-section {
-    padding: 18px;
+    padding: 16px;
+  }
+
+  .settings-section-heading {
+    align-items: flex-start;
+  }
+
+  .settings-save-button {
+    width: 100%;
+    justify-content: center;
   }
 }
