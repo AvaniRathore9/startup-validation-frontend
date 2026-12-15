@@ -116,6 +116,36 @@
   background: #6550d5;
 }
 
+.plan-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.plan-header-row .plan-icon {
+  margin-bottom: 0;
+}
+
+.coming-soon-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.plan-button.coming-soon {
+  background: #ede9fe;
+  color: #5b43d6;
+  cursor: not-allowed;
+  border: 1px dashed #c4b5fd;
+}
+
 @media (max-width: 750px) {
   .subscription-grid {
     grid-template-columns: 1fr;
@@ -124,4 +154,29 @@
   .subscription-page {
     padding: 20px;
   }
+}
+
+body.dark-theme .subscription-card li {
+  color: #e2e8f0;
+}
+
+body.dark-theme .subscription-card h1 span {
+  color: #94a3b8;
+}
+
+body.dark-theme .coming-soon-badge {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fde68a !important;
+  border-color: rgba(251, 191, 36, 0.5);
+}
+
+body.dark-theme .plan-button.current {
+  background: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+body.dark-theme .plan-button.coming-soon {
+  background: rgba(124, 58, 237, 0.25) !important;
+  color: #e9d5ff !important;
+  border-color: rgba(167, 139, 250, 0.55);
 }

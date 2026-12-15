@@ -1,75 +1,81 @@
-
 import "./UserProfile.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { User, Camera, Save } from "lucide-react";
+import { api } from "./api/client.js";
 
-const defaultProfile = {
-  name: "FirstCheck User",
-  email: "user@example.com",
-  phone: "",
-  role: "User",
-  bio: "",
-  photo: ""
-};
-
-export default function UserProfile() {
-  const [profile, setProfile] = useState(() => {
-    try {
-      const saved = localStorage.getItem("firstcheckProfile");
-      return saved
-        ? { ...defaultProfile, ...JSON.parse(saved) }
-        : defaultProfile;
-    } catch {
-      return defaultProfile;
-    }
+export default function UserProfile({ onUserUpdated }) {
+  const [profile, setProfile] = useState({
+    fullName: "",
+    email: "",
+    phone: "",
+    role: "USER",
+    bio: "",
+    profilePhoto: "",
   });
-
   const [editing, setEditing] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [msg, setMsg] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    api
+      .getProfile()
+      .then((res) => {
+        if (res?.user) setProfile(res.user);
+      })
+      .catch((err) => setError(err.message || "Could not load profile."))
+      .finally(() => setLoading(false));
+  }, []);
 
   const updateProfile = (field, value) => {
-    setProfile((previous) => ({
-      ...previous,
-      [field]: value
-    }));
+    setProfile((prev) => ({ ...prev, [field]: value }));
   };
 
   const handlePhoto = (e) => {
-    const file = e.target.files[0];
-
+    const file = e.target.files?.[0];
     if (!file) return;
-
     if (!file.type.startsWith("image/")) {
-      alert("Please select an image file.");
+      setError("Please select an image file.");
       return;
     }
-
-    if (file.size > 2 * 1024 * 1024) {
-      alert("Please select an image smaller than 2 MB.");
+    if (file.size > 1024 * 1024) {
+      setError("Please select an image smaller than 1 MB.");
       return;
     }
-
     const reader = new FileReader();
-
-    reader.onload = () => {
-      updateProfile("photo", reader.result);
-    };
-
+    reader.onload = () => updateProfile("profilePhoto", reader.result);
     reader.readAsDataURL(file);
   };
 
-  const saveProfile = () => {
+  const saveProfile = async () => {
+    setError("");
+    setMsg("");
     try {
-      localStorage.setItem(
-        "firstcheckProfile",
-        JSON.stringify(profile)
-      );
-
+      const res = await api.updateProfile({
+        fullName: profile.fullName,
+        phone: profile.phone,
+        bio: profile.bio,
+        profilePhoto: profile.profilePhoto,
+      });
+      if (res?.user) {
+        setProfile(res.user);
+        if (onUserUpdated) onUserUpdated(res.user);
+      }
       setEditing(false);
-      alert("Profile saved successfully!");
-    } catch {
-      alert("Unable to save. Please try a smaller photo.");
+      setMsg("Profile saved to database.");
+    } catch (err) {
+      setError(err.message || "Failed to save profile.");
     }
   };
+
+  if (loading) {
+    return (
+      <div className="profile-page">
+        <h1>My Profile</h1>
+        <p>Loading profile...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="profile-page">
@@ -81,18 +87,33 @@ export default function UserProfile() {
 
         <button
           className="profile-edit-btn"
-          onClick={() =>
-            editing ? saveProfile() : setEditing(true)
-          }
+          onClick={() => (editing ? saveProfile() : setEditing(true))}
         >
-          {editing ? <><Save size={16} /> Save Profile</> : "Edit Profile"}
+          {editing ? (
+            <>
+              <Save size={16} /> Save Profile
+            </>
+          ) : (
+            "Edit Profile"
+          )}
         </button>
       </div>
 
+      {msg && (
+        <div style={{ marginBottom: 14, padding: 10, borderRadius: 8, background: "#ecfdf5", color: "#065f46", fontSize: 13 }}>
+          {msg}
+        </div>
+      )}
+      {error && (
+        <div style={{ marginBottom: 14, padding: 10, borderRadius: 8, background: "#fef2f2", color: "#b91c1c", fontSize: 13 }}>
+          {error}
+        </div>
+      )}
+
       <div className="profile-card">
         <div className="profile-avatar">
-          {profile.photo ? (
-            <img src={profile.photo} alt="Profile" />
+          {profile.profilePhoto ? (
+            <img src={profile.profilePhoto} alt="Profile" />
           ) : (
             <User size={48} />
           )}
@@ -101,56 +122,38 @@ export default function UserProfile() {
         {editing && (
           <label className="photo-upload">
             <Camera size={16} /> Change Profile Photo
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handlePhoto}
-              hidden
-            />
+            <input type="file" accept="image/*" onChange={handlePhoto} hidden />
           </label>
         )}
 
-        <h2>{profile.name}</h2>
-        <p>{profile.role}</p>
+        <h2>{profile.fullName || "Founder"}</h2>
+        <p>{profile.role || "USER"}</p>
 
         <div className="profile-form">
           <label>Full Name</label>
           <input
-            value={profile.name}
+            value={profile.fullName || ""}
             disabled={!editing}
-            onChange={(e) =>
-              updateProfile("name", e.target.value)
-            }
+            onChange={(e) => updateProfile("fullName", e.target.value)}
           />
 
           <label>Email Address</label>
-          <input
-            type="email"
-            value={profile.email}
-            disabled={!editing}
-            onChange={(e) =>
-              updateProfile("email", e.target.value)
-            }
-          />
+          <input type="email" value={profile.email || ""} disabled />
 
           <label>Phone Number</label>
           <input
-            value={profile.phone}
+            value={profile.phone || ""}
             disabled={!editing}
             placeholder="Enter phone number"
-            onChange={(e) =>
-              updateProfile("phone", e.target.value)
-            }
+            onChange={(e) => updateProfile("phone", e.target.value)}
           />
 
           <label>About Me</label>
           <textarea
-            value={profile.bio}
+            value={profile.bio || ""}
             disabled={!editing}
             placeholder="Write something about yourself..."
-            onChange={(e) =>
-              updateProfile("bio", e.target.value)
-            }
+            onChange={(e) => updateProfile("bio", e.target.value)}
           />
         </div>
       </div>

@@ -1,27 +1,48 @@
-
 import { useState } from "react";
 import "./Register.css";
+import { api } from "./api/client.js";
 
 function Register({ onRegister, onBackToLogin }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+
+    if (!name.trim()) {
+      setError("Full name is required.");
+      return;
+    }
 
     if (password !== confirmPassword) {
-      alert("Passwords do not match!");
+      setError("Passwords do not match!");
       return;
     }
 
     if (password.length < 6) {
-      alert("Password must be at least 6 characters.");
+      setError("Password must be at least 6 characters.");
       return;
     }
 
-    onRegister({ name, email, password });
+    setLoading(true);
+    try {
+      await api.register({
+        fullName: name.trim(),
+        email: email.trim(),
+        password,
+      });
+      const loginRes = await api.login(email.trim(), password);
+      onRegister(loginRes.user);
+    } catch (err) {
+      setError(err.message || "Unable to create account.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -36,6 +57,22 @@ function Register({ onRegister, onBackToLogin }) {
         <p className="register-subtitle">
           Start validating your startup ideas today.
         </p>
+
+        {error && (
+          <div
+            style={{
+              background: "#fef2f2",
+              border: "1px solid #fecaca",
+              color: "#b91c1c",
+              padding: "10px 12px",
+              borderRadius: "8px",
+              fontSize: "13px",
+              marginBottom: "16px",
+            }}
+          >
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
           <label>Full Name</label>
@@ -59,7 +96,7 @@ function Register({ onRegister, onBackToLogin }) {
           <label>Password</label>
           <input
             type="password"
-            placeholder="Create a password"
+            placeholder="Create a password (min 6 characters)"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -74,8 +111,8 @@ function Register({ onRegister, onBackToLogin }) {
             required
           />
 
-          <button type="submit" className="register-button">
-            Create Account
+          <button type="submit" className="register-button" disabled={loading}>
+            {loading ? "Creating account..." : "Create Account"}
           </button>
         </form>
 
@@ -91,4 +128,3 @@ function Register({ onRegister, onBackToLogin }) {
 }
 
 export default Register;
-

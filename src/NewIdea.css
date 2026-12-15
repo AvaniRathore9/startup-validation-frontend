@@ -226,6 +226,176 @@
   margin-bottom: 23px;
 }
 
+.location-box {
+  background: #fafafe;
+  border: 1px solid #e6e7ef;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.location-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.location-box-header h4 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #36374b;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gps-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #d7d0fa;
+  background: #f3f0ff;
+  color: #5b43d6;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gps-button:hover:not(:disabled) {
+  background: #e6e0ff;
+}
+
+.gps-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.location-status-pill {
+  font-size: 11px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+.location-error-pill {
+  font-size: 11px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.live-results-shell {
+  background: white;
+  border: 1px solid #eceef4;
+  border-radius: 14px;
+  padding: 26px;
+  box-shadow: 0 5px 22px rgba(34, 35, 60, 0.03);
+}
+
+.live-results-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #f0f0f5;
+  margin-bottom: 20px;
+}
+
+.live-results-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.live-metric-card {
+  background: #fafafe;
+  border: 1px solid #eceef4;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.live-metric-card span {
+  font-size: 11px;
+  color: #777b91;
+}
+
+.live-metric-card strong {
+  display: block;
+  font-size: 22px;
+  color: #25263b;
+  margin-top: 4px;
+}
+
+.live-section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #292a40;
+  margin: 22px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.live-card-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.live-competitor-card {
+  border: 1px solid #eceef4;
+  border-radius: 10px;
+  padding: 14px;
+  background: white;
+}
+
+.live-competitor-card h5 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: #25263b;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.live-competitor-meta {
+  font-size: 11px;
+  color: #6b7085;
+  line-height: 1.5;
+}
+
+.live-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f0edff;
+  color: #6047ce;
+  white-space: nowrap;
+}
+
+.live-badge.green {
+  background: #e8f7ef;
+  color: #15803d;
+}
+
 @media (max-width: 760px) {
   .idea-page { padding: 25px 16px 40px; }
   .idea-form { padding: 19px; }
@@ -234,4 +404,69 @@
   .idea-form-footer { align-items: flex-start; flex-direction: column; }
   .idea-form-footer button { width: 100%; }
   .success-card { margin: 40px auto; padding: 25px; }
+  .live-results-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .live-card-list { grid-template-columns: 1fr; }
+}
+
+body.dark-theme .idea-page {
+  color: #f9fafb;
+}
+
+body.dark-theme .idea-form,
+body.dark-theme .live-results-shell,
+body.dark-theme .success-card {
+  background: #1f2937;
+  border-color: #374151;
+  color: #f9fafb;
+}
+
+body.dark-theme .location-box,
+body.dark-theme .live-metric-card,
+body.dark-theme .live-competitor-card {
+  background: #111827;
+  border-color: #374151;
+  color: #f9fafb;
+}
+
+body.dark-theme .location-box-header h4,
+body.dark-theme .form-section-title h3,
+body.dark-theme .live-results-shell h2,
+body.dark-theme .live-metric-card strong,
+body.dark-theme .live-section-title,
+body.dark-theme .live-competitor-card h5 {
+  color: #f9fafb;
+}
+
+body.dark-theme .live-competitor-meta,
+body.dark-theme .live-metric-card span,
+body.dark-theme .form-section-title p {
+  color: #cbd5e1;
+}
+
+body.dark-theme .gps-button {
+  background: #312e59;
+  border-color: #4f46e5;
+  color: #e0e7ff;
+}
+
+body.dark-theme .location-status-pill {
+  background: #064e3b;
+  border-color: #065f46;
+  color: #d1fae5;
+}
+
+body.dark-theme .location-error-pill {
+  background: #7f1d1d;
+  border-color: #991b1b;
+  color: #fee2e2;
+}
+
+body.dark-theme .form-section-title {
+  border-bottom-color: #374151;
+}
+
+body.dark-theme .form-section-title > span {
+  background: #312e59;
+  color: #e0e7ff;
+  border: 1px solid #4f46e5;
 }

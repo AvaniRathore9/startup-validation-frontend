@@ -1,25 +1,42 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   Users,
-  CreditCard,
   Lightbulb,
-  Settings,
   LogOut,
   TrendingUp,
-  Menu
 } from "lucide-react";
 import "./AdminDashboard.css";
+import { api } from "./api/client.js";
 
 function AdminDashboard({ onLogout }) {
   const [active, setActive] = useState("Overview");
+  const [dashboard, setDashboard] = useState(null);
+  const [users, setUsers] = useState([]);
+  const [ideas, setIdeas] = useState([]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    api
+      .getAdminDashboard()
+      .then((res) => setDashboard(res))
+      .catch((err) => setError(err.message || "Could not load admin dashboard."));
+  }, []);
+
+  useEffect(() => {
+    if (active === "Users" && users.length === 0) {
+      api.getAdminUsers().then(setUsers).catch(() => {});
+    }
+    if (active === "Ideas" && ideas.length === 0) {
+      api.getAdminIdeas().then(setIdeas).catch(() => {});
+    }
+  }, [active, users.length, ideas.length]);
 
   const stats = [
-    { title: "Total Users", value: "1,250", icon: Users },
-    { title: "Active Subscriptions", value: "320", icon: CreditCard },
-    { title: "Ideas Submitted", value: "2,840", icon: Lightbulb },
-    { title: "Platform Growth", value: "18.5%", icon: TrendingUp }
+    { title: "Total Users", value: dashboard?.totalUsers ?? "—", icon: Users },
+    { title: "Active Users", value: dashboard?.activeUsers ?? "—", icon: TrendingUp },
+    { title: "Ideas Submitted", value: dashboard?.totalIdeas ?? "—", icon: Lightbulb },
+    { title: "Businesses Discovered", value: dashboard?.totalBusinessesDiscovered ?? "—", icon: LayoutDashboard },
   ];
 
   return (
@@ -34,14 +51,8 @@ function AdminDashboard({ onLogout }) {
         <button onClick={() => setActive("Users")}>
           <Users size={18} /> Manage Users
         </button>
-        <button onClick={() => setActive("Subscriptions")}>
-          <CreditCard size={18} /> Subscriptions
-        </button>
         <button onClick={() => setActive("Ideas")}>
           <Lightbulb size={18} /> Submitted Ideas
-        </button>
-        <button onClick={() => setActive("Settings")}>
-          <Settings size={18} /> Settings
         </button>
 
         <button className="admin-logout" onClick={onLogout}>
@@ -53,12 +64,16 @@ function AdminDashboard({ onLogout }) {
         <header className="admin-header">
           <div>
             <h1>{active}</h1>
-            <p>Welcome to your FirstCheck administration panel.</p>
+            <p>Live FirstCheck platform metrics from TiDB Cloud.</p>
           </div>
           <div className="admin-avatar">A</div>
         </header>
 
-        {active === "Overview" ? (
+        {error && (
+          <div style={{ color: "#b91c1c", marginBottom: 14 }}>{error}</div>
+        )}
+
+        {active === "Overview" && (
           <>
             <section className="admin-stats">
               {stats.map((item) => {
@@ -78,15 +93,67 @@ function AdminDashboard({ onLogout }) {
             <section className="admin-welcome">
               <h2>Platform Overview</h2>
               <p>
-                Monitor users, subscriptions and startup ideas
-                submitted on FirstCheck.
+                Reports generated: {dashboard?.totalReports ?? 0} · Research searches:{" "}
+                {dashboard?.totalResearchSearches ?? 0} · Open complaints:{" "}
+                {dashboard?.openComplaints ?? 0}
               </p>
             </section>
           </>
-        ) : (
+        )}
+
+        {active === "Users" && (
           <section className="admin-welcome">
-            <h2>{active}</h2>
-            <p>This section is ready for development.</p>
+            <h2>Registered Users ({users.length})</h2>
+            <div style={{ overflowX: "auto", marginTop: 12 }}>
+              <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                <thead>
+                  <tr style={{ textAlign: "left", borderBottom: "1px solid #e5e7eb" }}>
+                    <th style={{ padding: 8 }}>Name</th>
+                    <th style={{ padding: 8 }}>Email</th>
+                    <th style={{ padding: 8 }}>Role</th>
+                    <th style={{ padding: 8 }}>Plan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {users.map((u) => (
+                    <tr key={u.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                      <td style={{ padding: 8 }}>{u.fullName}</td>
+                      <td style={{ padding: 8 }}>{u.email}</td>
+                      <td style={{ padding: 8 }}>{u.role}</td>
+                      <td style={{ padding: 8 }}>{u.subscriptionPlan}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {active === "Ideas" && (
+          <section className="admin-welcome">
+            <h2>Submitted Startup Ideas ({ideas.length})</h2>
+            <div style={{ overflowX: "auto", marginTop: 12 }}>
+              <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                <thead>
+                  <tr style={{ textAlign: "left", borderBottom: "1px solid #e5e7eb" }}>
+                    <th style={{ padding: 8 }}>Idea</th>
+                    <th style={{ padding: 8 }}>Category</th>
+                    <th style={{ padding: 8 }}>Location</th>
+                    <th style={{ padding: 8 }}>Owner</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ideas.map((i) => (
+                    <tr key={i.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                      <td style={{ padding: 8 }}>{i.name}</td>
+                      <td style={{ padding: 8 }}>{i.category}</td>
+                      <td style={{ padding: 8 }}>{i.location || "India"}</td>
+                      <td style={{ padding: 8 }}>{i.ownerEmail}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
         )}
       </main>

@@ -1,228 +1,229 @@
-
 import "./MarketResearch.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  TrendingUp,
-  TrendingDown,
   Search,
-  Users,
-  Target,
-  Lightbulb,
+  Globe,
   ArrowUpRight,
-  Sparkles
+  Sparkles,
+  ExternalLink,
+  Loader2,
+  Database,
 } from "lucide-react";
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  BarChart,
-  Bar
-} from "recharts";
+import { api } from "./api/client.js";
 
-const demandData = [
-  { month: "Jan", demand: 35 },
-  { month: "Feb", demand: 42 },
-  { month: "Mar", demand: 39 },
-  { month: "Apr", demand: 55 },
-  { month: "May", demand: 62 },
-  { month: "Jun", demand: 58 },
-  { month: "Jul", demand: 72 },
-  { month: "Aug", demand: 78 },
-  { month: "Sep", demand: 73 },
-  { month: "Oct", demand: 86 },
-  { month: "Nov", demand: 91 },
-  { month: "Dec", demand: 100 }
-];
-
-const audienceData = [
-  { group: "18–24", interest: 75 },
-  { group: "25–34", interest: 92 },
-  { group: "35–44", interest: 68 },
-  { group: "45–54", interest: 48 },
-  { group: "55+", interest: 32 }
+const FREE_RESEARCH_SOURCES = [
+  "ITUNES_APPS",
+  "INDIA_NEWS",
+  "WIKIPEDIA",
+  "STACK_EXCHANGE",
+  "DUCKDUCKGO",
+  "OPENALEX",
 ];
 
 function MarketResearch() {
   const [keyword, setKeyword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [result, setResult] = useState(null);
+  const [macro, setMacro] = useState(null);
+
+  useEffect(() => {
+    api
+      .getIndiaMacro()
+      .then((res) => setMacro(res))
+      .catch(() => {});
+  }, []);
+
+  const handleSearch = async (e) => {
+    if (e) e.preventDefault();
+    setError("");
+    const q = keyword.trim();
+    if (!q) {
+      setError("Please enter a startup idea or industry first.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await api.searchMarketResearch({
+        idea: q,
+        keywords: [q, "India"],
+        country: "IN",
+        sources: FREE_RESEARCH_SOURCES,
+        maxResultsPerProvider: 5,
+      });
+      setResult(res);
+    } catch (err) {
+      setError(err.message || "Market research search failed.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const providerEntries = result?.providerResults
+    ? Object.entries(result.providerResults).filter(([, items]) => Array.isArray(items) && items.length > 0)
+    : [];
 
   return (
     <div className="market-page">
       <div className="market-heading">
         <div>
           <div className="eyebrow">
-            <Sparkles size={14} /> MARKET INTELLIGENCE
+            <Sparkles size={14} /> LIVE MARKET INTELLIGENCE (100% FREE PUBLIC APIS)
           </div>
           <h1>Market Research</h1>
-          <p>Discover market trends, customer demand and growth opportunities.</p>
+          <p>
+            Search real-time Indian apps, market news, developer discussions, academic papers, and industry context.
+          </p>
         </div>
       </div>
 
-      <div className="market-search panel">
+      <form className="market-search panel" onSubmit={handleSearch}>
         <Search size={20} />
         <input
-          placeholder="Enter a startup idea or industry to research..."
+          placeholder="Enter a startup idea or industry (e.g. Electric Vehicle Charging, UPI Expense App)..."
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
         />
-        <button
-          className="primary-button"
-          onClick={() => alert(
-            keyword.trim()
-              ? "Live market research will be connected to the backend soon."
-              : "Please enter an idea or industry first."
-          )}
-        >
-          Research Market <ArrowUpRight size={16} />
+        <button className="primary-button" type="submit" disabled={loading}>
+          {loading ? <Loader2 size={16} /> : null}
+          {loading ? "Searching..." : "Research Market"} <ArrowUpRight size={16} />
         </button>
-      </div>
+      </form>
 
-      <div className="market-stats-grid">
-        <div className="stat-card">
-          <div className="stat-top">
-            <span>Market Demand</span>
-            <div className="stat-icon purple"><TrendingUp /></div>
-          </div>
-          <h2>82/100</h2>
-          <div className="stat-foot">
-            <span className="positive"><TrendingUp size={15} /> 12.8%</span>
-            Sample growth indicator
-          </div>
+      {error && (
+        <div
+          style={{
+            marginTop: 14,
+            padding: "10px 14px",
+            borderRadius: 8,
+            background: "#fef2f2",
+            color: "#b91c1c",
+            fontSize: 13,
+          }}
+        >
+          {error}
         </div>
+      )}
 
-        <div className="stat-card">
-          <div className="stat-top">
-            <span>Customer Interest</span>
-            <div className="stat-icon blue"><Users /></div>
+      {result && (
+        <>
+          <div className="market-stats-grid">
+            <div className="stat-card">
+              <div className="stat-top">
+                <span>Total Real Results</span>
+                <div className="stat-icon purple"><Database /></div>
+              </div>
+              <h2>{result.totalResults}</h2>
+              <div className="stat-foot">
+                {result.cached ? "Served from TiDB cache" : "Fetched live now"}
+              </div>
+            </div>
+
+            <div className="stat-card">
+              <div className="stat-top">
+                <span>Active Sources</span>
+                <div className="stat-icon blue"><Globe /></div>
+              </div>
+              <h2>{(result.successfulProviders || []).length}</h2>
+              <div className="stat-foot">
+                {(result.successfulProviders || []).join(", ") || "None"}
+              </div>
+            </div>
+
+            <div className="stat-card">
+              <div className="stat-top">
+                <span>Target Market</span>
+                <div className="stat-icon green"><Sparkles /></div>
+              </div>
+              <h2>{result.country || "IN"}</h2>
+              <div className="stat-foot">Query #{result.queryId}</div>
+            </div>
+
+            <div className="stat-card">
+              <div className="stat-top">
+                <span>Provider Failures</span>
+                <div className="stat-icon orange"><ArrowUpRight /></div>
+              </div>
+              <h2>{(result.failedProviders || []).length}</h2>
+              <div className="stat-foot">Graceful partial fallback</div>
+            </div>
           </div>
-          <h2>76%</h2>
-          <div className="stat-foot">Illustrative audience indicator</div>
-        </div>
 
-        <div className="stat-card">
-          <div className="stat-top">
-            <span>Competition Level</span>
-            <div className="stat-icon orange"><Target /></div>
-          </div>
-          <h2>Medium</h2>
-          <div className="stat-foot">Sample competition assessment</div>
-        </div>
+          {providerEntries.map(([provider, items]) => (
+            <div className="panel market-opportunities" key={provider} style={{ marginTop: 20 }}>
+              <div className="panel-header">
+                <div>
+                  <h3>{provider.replaceAll("_", " ")}</h3>
+                  <p>{items.length} real results retrieved</p>
+                </div>
+                <span className="status green">Live Data</span>
+              </div>
 
-        <div className="stat-card">
-          <div className="stat-top">
-            <span>Growth Potential</span>
-            <div className="stat-icon green"><Lightbulb /></div>
-          </div>
-          <h2>High</h2>
-          <div className="stat-foot">Illustrative opportunity indicator</div>
-        </div>
-      </div>
+              <div className="opportunity-list">
+                {items.map((item, idx) => (
+                  <div className="opportunity-item" key={`${provider}-${idx}`}>
+                    <div className="opportunity-icon"><Globe size={18} /></div>
+                    <div style={{ flex: 1 }}>
+                      <strong>{item.title}</strong>
+                      {item.description && (
+                        <p style={{ margin: "4px 0" }}>{item.description.slice(0, 220)}</p>
+                      )}
+                      {item.url && (
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={{ fontSize: 12, color: "#6047ce" }}
+                        >
+                          Open source <ExternalLink size={12} />
+                        </a>
+                      )}
+                    </div>
+                    {item.score != null && (
+                      <span className="status blue">
+                        {provider === "ITUNES_APPS" ? `${Number(item.score).toFixed(1)} ★` : item.score}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </>
+      )}
 
-      <div className="market-charts-grid">
-        <div className="panel market-chart-panel">
+      {macro && Array.isArray(macro.indicators) && macro.indicators.length > 0 && (
+        <div className="panel market-opportunities" style={{ marginTop: 22 }}>
           <div className="panel-header">
             <div>
-              <h3>Market demand trends</h3>
-              <p>Illustrative demand index over 12 months</p>
+              <h3>India Macro Context (World Bank Open Data)</h3>
+              <p>Live economic indicators for India market sizing</p>
             </div>
-            <span className="status green">Growing</span>
+            <span className="status blue">WORLD BANK</span>
           </div>
-
-          <div className="market-chart">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={demandData}>
-                <defs>
-                  <linearGradient id="marketFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#7963ed" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="#7963ed" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="#edf0f5" />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} />
-                <YAxis axisLine={false} tickLine={false} />
-                <Tooltip />
-                <Area
-                  type="monotone"
-                  dataKey="demand"
-                  stroke="#7963ed"
-                  strokeWidth={3}
-                  fill="url(#marketFill)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+          <div className="opportunity-list">
+            {macro.indicators.slice(0, 4).map((ind, idx) => (
+              <div className="opportunity-item" key={idx}>
+                <div className="opportunity-icon"><Database size={18} /></div>
+                <div>
+                  <strong>{ind.name || ind.indicator}</strong>
+                  <p>
+                    {ind.value != null ? String(ind.value) : "N/A"} ({ind.year || "Latest"})
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
-
-        <div className="panel market-chart-panel">
-          <div className="panel-header">
-            <div>
-              <h3>Customer interest by age</h3>
-              <p>Illustrative audience interest index</p>
-            </div>
-          </div>
-
-          <div className="market-chart">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={audienceData}>
-                <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="#edf0f5" />
-                <XAxis dataKey="group" axisLine={false} tickLine={false} />
-                <YAxis axisLine={false} tickLine={false} />
-                <Tooltip />
-                <Bar dataKey="interest" fill="#7963ed" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </div>
-
-      <div className="panel market-opportunities">
-        <div className="panel-header">
-          <div>
-            <h3>Potential market opportunities</h3>
-            <p>Example opportunities to investigate further</p>
-          </div>
-        </div>
-
-        <div className="opportunity-list">
-          <div className="opportunity-item">
-            <div className="opportunity-icon"><Users /></div>
-            <div>
-              <strong>Underserved customer segments</strong>
-              <p>Investigate customer groups whose needs are not well served.</p>
-            </div>
-            <span className="status green">Opportunity</span>
-          </div>
-
-          <div className="opportunity-item">
-            <div className="opportunity-icon"><TrendingUp /></div>
-            <div>
-              <strong>Growing market demand</strong>
-              <p>Look for evidence of increasing interest in your target industry.</p>
-            </div>
-            <span className="status blue">Growth</span>
-          </div>
-
-          <div className="opportunity-item">
-            <div className="opportunity-icon"><Lightbulb /></div>
-            <div>
-              <strong>Product differentiation</strong>
-              <p>Explore features that existing competitors may be missing.</p>
-            </div>
-            <span className="status orange">Research</span>
-          </div>
-        </div>
-      </div>
+      )}
 
       <p className="market-disclaimer">
-        Note: All figures and charts on this page are illustrative sample data,
-        not verified market research. Live research will be integrated later.
+        {result?.dataAccuracyNote ||
+          "All search results and macro indicators on this page come directly from live public APIs (Apple App Store India, Google News RSS, Wikipedia, Stack Exchange, DuckDuckGo, OpenAlex, and World Bank)."}
       </p>
     </div>
   );
 }
 
 export default MarketResearch;
-

@@ -1,21 +1,31 @@
-
 import { useState } from "react";
 import "./Login.css";
+import { api } from "./api/client.js";
 
 function Login({ onLogin, onRegisterClick }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
-    if (email === "admin@firstcheck.com" && password === "admin123") {
-      onLogin("admin");
-    } else if (email && password) {
-      onLogin("user");
-    } else {
-      alert("Please enter your email and password.");
+    if (!email.trim() || !password) {
+      setError("Please enter your email and password.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await api.login(email.trim(), password);
+      onLogin(res.user);
+    } catch (err) {
+      setError(err.message || "Invalid email or password.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -32,8 +42,8 @@ function Login({ onLogin, onRegisterClick }) {
             <span className="welcome-tag">IDEAS START HERE</span>
             <h1>Turn your startup idea into your next big opportunity.</h1>
             <p>
-              Validate your ideas, explore the market, and make
-              smarter decisions with FirstCheck.
+              Validate your ideas, discover real local competitors within 2 km,
+              and track online competition in real time with FirstCheck.
             </p>
           </div>
 
@@ -49,6 +59,22 @@ function Login({ onLogin, onRegisterClick }) {
               Sign in to continue to your account.
             </p>
 
+            {error && (
+              <div
+                style={{
+                  background: "#fef2f2",
+                  border: "1px solid #fecaca",
+                  color: "#b91c1c",
+                  padding: "10px 12px",
+                  borderRadius: "8px",
+                  fontSize: "13px",
+                  marginBottom: "16px",
+                }}
+              >
+                {error}
+              </div>
+            )}
+
             <form onSubmit={handleSubmit}>
               <label>Email address</label>
               <input
@@ -60,7 +86,7 @@ function Login({ onLogin, onRegisterClick }) {
               />
 
               <label>Password</label>
-              <div>
+              <div className="password-wrapper">
                 <input
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
@@ -82,11 +108,10 @@ function Login({ onLogin, onRegisterClick }) {
                   <input type="checkbox" />
                   Remember me
                 </label>
-                <a href="#forgot">Forgot password?</a>
               </div>
 
-              <button type="submit" className="login-button">
-                Sign In
+              <button type="submit" className="login-button" disabled={loading}>
+                {loading ? "Signing in..." : "Sign In"}
               </button>
             </form>
 

@@ -1,58 +1,77 @@
-
 import "./Settings.css";
-import { useState } from "react";
-import { User, Bell, Lock, Palette, Save } from "lucide-react";
+import { useEffect, useState } from "react";
+import { User, Bell, Palette, Save, Lock } from "lucide-react";
+import { api } from "./api/client.js";
 
-const defaultSettings = {
-  name: "FirstCheck User",
-  email: "user@example.com",
-  notifications: true,
-  theme: "Light"
-};
-
-export default function Settings() {
-  const [settings, setSettings] = useState(() => {
-    try {
-      const saved = localStorage.getItem("firstcheckSettings");
-      return saved
-        ? { ...defaultSettings, ...JSON.parse(saved) }
-        : defaultSettings;
-    } catch {
-      return defaultSettings;
-    }
+export default function Settings({ onUserUpdated }) {
+  const [settings, setSettings] = useState({
+    fullName: "",
+    email: "",
+    notificationsEnabled: true,
+    theme: "Light",
   });
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [msg, setMsg] = useState("");
+  const [error, setError] = useState("");
+  const [pwMsg, setPwMsg] = useState("");
+  const [pwError, setPwError] = useState("");
+
+  useEffect(() => {
+    api
+      .getProfile()
+      .then((res) => {
+        if (res?.user) {
+          setSettings({
+            fullName: res.user.fullName || "",
+            email: res.user.email || "",
+            notificationsEnabled: res.user.notificationsEnabled !== false,
+            theme: res.user.theme || "Light",
+          });
+          document.body.classList.toggle("dark-theme", res.user.theme === "Dark");
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const updateSetting = (field, value) => {
-    setSettings((previous) => ({
-      ...previous,
-      [field]: value
-    }));
+    setSettings((prev) => ({ ...prev, [field]: value }));
   };
 
-  const handleSave = () => {
-  localStorage.setItem(
-    "firstcheckSettings",
-    JSON.stringify(settings)
-  );
+  const handleSave = async () => {
+    setError("");
+    setMsg("");
+    try {
+      const res = await api.updateProfile({
+        fullName: settings.fullName,
+        notificationsEnabled: settings.notificationsEnabled,
+        theme: settings.theme,
+      });
+      document.body.classList.toggle("dark-theme", settings.theme === "Dark");
+      if (res?.user && onUserUpdated) onUserUpdated(res.user);
+      setMsg("Settings saved successfully!");
+    } catch (err) {
+      setError(err.message || "Failed to save settings.");
+    }
+  };
 
-  document.body.classList.toggle(
-    "dark-theme",
-    settings.theme === "Dark"
-  );
-
-  alert("Settings saved successfully!");
-};
-  useState(() => {
-  const saved = localStorage.getItem("firstcheckSettings");
-
-  if (saved) {
-    const parsed = JSON.parse(saved);
-    document.body.classList.toggle(
-      "dark-theme",
-      parsed.theme === "Dark"
-    );
-  }
-});
+  const handlePasswordChange = async (e) => {
+    e.preventDefault();
+    setPwError("");
+    setPwMsg("");
+    if (!currentPassword || newPassword.length < 6) {
+      setPwError("Enter your current password and a new password (min 6 characters).");
+      return;
+    }
+    try {
+      const res = await api.changePassword(currentPassword, newPassword);
+      setPwMsg(res.message || "Password updated successfully.");
+      setCurrentPassword("");
+      setNewPassword("");
+    } catch (err) {
+      setPwError(err.message || "Could not update password.");
+    }
+  };
 
   return (
     <div className="settings-page">
@@ -61,6 +80,17 @@ export default function Settings() {
       <p className="settings-subtitle">
         Manage your account and application preferences.
       </p>
+
+      {msg && (
+        <div style={{ marginBottom: 14, padding: 10, borderRadius: 8, background: "#ecfdf5", color: "#065f46", fontSize: 13 }}>
+          {msg}
+        </div>
+      )}
+      {error && (
+        <div style={{ marginBottom: 14, padding: 10, borderRadius: 8, background: "#fef2f2", color: "#b91c1c", fontSize: 13 }}>
+          {error}
+        </div>
+      )}
 
       <div className="settings-section">
         <div className="settings-section-heading">
@@ -74,16 +104,12 @@ export default function Settings() {
         <div className="settings-form">
           <label>Full Name</label>
           <input
-            value={settings.name}
-            onChange={(e) => updateSetting("name", e.target.value)}
+            value={settings.fullName}
+            onChange={(e) => updateSetting("fullName", e.target.value)}
           />
 
           <label>Email Address</label>
-          <input
-            type="email"
-            value={settings.email}
-            onChange={(e) => updateSetting("email", e.target.value)}
-          />
+          <input type="email" value={settings.email} disabled />
         </div>
       </div>
 
@@ -100,10 +126,8 @@ export default function Settings() {
           <span>Email notifications</span>
           <input
             type="checkbox"
-            checked={settings.notifications}
-            onChange={(e) =>
-              updateSetting("notifications", e.target.checked)
-            }
+            checked={settings.notificationsEnabled}
+            onChange={(e) => updateSetting("notificationsEnabled", e.target.checked)}
           />
         </label>
       </div>
@@ -126,23 +150,52 @@ export default function Settings() {
         </select>
       </div>
 
+      <button className="settings-save-button" onClick={handleSave} style={{ marginBottom: 24 }}>
+        <Save size={18} /> Save Preferences
+      </button>
+
       <div className="settings-section">
         <div className="settings-section-heading">
           <Lock />
           <div>
-            <h2>Security</h2>
-            <p>Manage your account security.</p>
+            <h2>Security & Password</h2>
+            <p>Update your account password.</p>
           </div>
         </div>
 
-        <p className="settings-security-note">
-          Password management will be available after backend integration.
-        </p>
-      </div>
+        {pwMsg && (
+          <div style={{ marginBottom: 12, padding: 10, borderRadius: 8, background: "#ecfdf5", color: "#065f46", fontSize: 13 }}>
+            {pwMsg}
+          </div>
+        )}
+        {pwError && (
+          <div style={{ marginBottom: 12, padding: 10, borderRadius: 8, background: "#fef2f2", color: "#b91c1c", fontSize: 13 }}>
+            {pwError}
+          </div>
+        )}
 
-      <button className="settings-save-button" onClick={handleSave}>
-        <Save size={18} /> Save Changes
-      </button>
+        <form className="settings-form" onSubmit={handlePasswordChange}>
+          <label>Current Password</label>
+          <input
+            type="password"
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            placeholder="Enter current password"
+          />
+
+          <label>New Password</label>
+          <input
+            type="password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            placeholder="Min 6 characters"
+          />
+
+          <button type="submit" className="settings-save-button" style={{ marginTop: 8 }}>
+            <Lock size={16} /> Update Password
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

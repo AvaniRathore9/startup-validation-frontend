@@ -104,8 +104,99 @@
   padding: 20px 0;
 }
 
+.competitor-controls-panel {
+  margin-top: 22px;
+  padding: 22px;
+  background: white;
+  border: 1px solid #eceef4;
+  border-radius: 14px;
+}
+
+.competitor-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.competitor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.competitor-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #48495e;
+}
+
+.competitor-field input,
+.competitor-field select {
+  padding: 10px 12px;
+  border: 1px solid #e0e3ed;
+  border-radius: 8px;
+  font-size: 13px;
+  background: white;
+  color: #25263b;
+  outline: none;
+}
+
+.competitor-field input:focus,
+.competitor-field select:focus {
+  border-color: #7963ed;
+}
+
+.competitor-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.competitor-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.competitor-tab {
+  border: 1px solid #e0e3ed;
+  background: #f7f8fc;
+  color: #55596d;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.competitor-tab.active {
+  background: #715de0;
+  border-color: #715de0;
+  color: white;
+}
+
+.competitor-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #f0edff;
+  color: #5b43d6;
+}
+
+.competitor-badge.green {
+  background: #e8f7ef;
+  color: #15803d;
+}
+
 @media (max-width: 750px) {
-  .competitor-summary-grid {
+  .competitor-summary-grid,
+  .competitor-controls-grid {
     grid-template-columns: 1fr;
   }
 
@@ -113,7 +204,36 @@
     padding: 18px;
   }
 
-  .competitor-panel {
+  .competitor-panel,
+  .competitor-controls-panel {
     padding: 16px;
   }
+}
+
+body.dark-theme .competitor-controls-panel,
+body.dark-theme .competitor-stat-card {
+  background: #1f2937;
+  border-color: #374151;
+  color: #f9fafb;
+}
+
+body.dark-theme .competitor-field label,
+body.dark-theme .competitor-stat-card h2 {
+  color: #f9fafb;
+}
+
+body.dark-theme .competitor-stat-card span {
+  color: #cbd5e1;
+}
+
+body.dark-theme .competitor-tab {
+  background: #111827;
+  border-color: #374151;
+  color: #cbd5e1;
+}
+
+body.dark-theme .competitor-tab.active {
+  background: #715de0;
+  border-color: #715de0;
+  color: #ffffff;
 }

@@ -74,6 +74,7 @@
 .top-avatar {
   width: 34px;
   height: 34px;
+  flex-shrink: 0;
   border-radius: 10px;
   display: grid;
   place-items: center;
@@ -209,9 +210,17 @@
 
 .profile div:nth-child(2) {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.profile strong,
+.profile small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* MAIN AREA */

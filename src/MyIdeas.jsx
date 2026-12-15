@@ -1,64 +1,75 @@
-
 import "./MyIdeas.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Search,
   Plus,
-  MoreHorizontal,
   Lightbulb,
-  ArrowUpRight,
   Filter,
-  Pencil,
-  Trash2
+  Trash2,
+  MapPin,
+  Radar,
 } from "lucide-react";
+import { api } from "./api/client.js";
 
-const initialIdeas = [
-  {
-    id: 1,
-    name: "AI Personal Finance Assistant",
-    category: "FinTech",
-    description: "An AI assistant that helps people manage their finances.",
-    score: 87,
-    status: "High potential"
-  },
-  {
-    id: 2,
-    name: "Smart Grocery Delivery",
-    category: "E-commerce",
-    description: "A smart grocery delivery platform.",
-    score: 72,
-    status: "Promising"
-  },
-  {
-    id: 3,
-    name: "Virtual Fitness Coach",
-    category: "HealthTech",
-    description: "A virtual fitness coaching application.",
-    score: 64,
-    status: "Needs research"
-  }
-];
-
-function MyIdeas({ onNewIdea }) {
-  const [ideas, setIdeas] = useState(initialIdeas);
+function MyIdeas({ ideas: externalIdeas, onIdeasChanged, onNewIdea, onCheckCompetitors }) {
+  const [ideas, setIdeas] = useState(externalIdeas || []);
+  const [loading, setLoading] = useState(!externalIdeas);
+  const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
 
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .listIdeas()
+      .then((list) => {
+        if (cancelled) return;
+        const normalized = Array.isArray(list) ? list : [];
+        setIdeas(normalized);
+        if (onIdeasChanged) onIdeasChanged(normalized);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message || "Could not load your startup ideas.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const filteredIdeas = ideas.filter((idea) => {
+    const q = search.trim().toLowerCase();
     const matchesSearch =
-      idea.name.toLowerCase().includes(search.toLowerCase());
+      !q ||
+      (idea.name && idea.name.toLowerCase().includes(q)) ||
+      (idea.category && idea.category.toLowerCase().includes(q)) ||
+      (idea.location && idea.location.toLowerCase().includes(q));
 
-    const matchesFilter =
-      filter === "All" || idea.status === filter;
-
+    const matchesFilter = filter === "All" || idea.status === filter;
     return matchesSearch && matchesFilter;
   });
 
-  const deleteIdea = (id) => {
-    if (window.confirm("Delete this idea?")) {
-      setIdeas(ideas.filter((idea) => idea.id !== id));
+  const deleteIdea = async (id) => {
+    if (!window.confirm("Delete this idea?")) return;
+    try {
+      await api.deleteIdea(id);
+      const next = ideas.filter((idea) => idea.id !== id);
+      setIdeas(next);
+      if (onIdeasChanged) onIdeasChanged(next);
+    } catch (err) {
+      setError(err.message || "Failed to delete idea.");
     }
   };
+
+  const scoredIdeas = ideas.filter((i) => i.validationScore != null);
+  const avgScore = scoredIdeas.length
+    ? Math.round(
+        scoredIdeas.reduce((sum, i) => sum + Number(i.validationScore || 0), 0) / scoredIdeas.length
+      )
+    : null;
 
   return (
     <div className="my-ideas-page">
@@ -66,13 +77,29 @@ function MyIdeas({ onNewIdea }) {
         <div>
           <div className="eyebrow">YOUR STARTUP PORTFOLIO</div>
           <h1>My Ideas</h1>
-          <p>Manage and track all your startup ideas in one place.</p>
+          <p>Manage your saved startup ideas and launch real-time 2 km competitor scans.</p>
         </div>
 
         <button className="primary-button" onClick={onNewIdea}>
           <Plus size={18} /> Add New Idea
         </button>
       </div>
+
+      {error && (
+        <div
+          style={{
+            background: "#fef2f2",
+            border: "1px solid #fecaca",
+            color: "#b91c1c",
+            padding: "10px 14px",
+            borderRadius: "8px",
+            fontSize: "13px",
+            marginTop: "14px",
+          }}
+        >
+          {error}
+        </div>
+      )}
 
       <div className="idea-summary-grid">
         <div className="stat-card">
@@ -81,15 +108,11 @@ function MyIdeas({ onNewIdea }) {
         </div>
         <div className="stat-card">
           <span>High Potential</span>
-          <h2>{ideas.filter(i => i.status === "High potential").length}</h2>
+          <h2>{ideas.filter((i) => i.status === "High potential").length}</h2>
         </div>
         <div className="stat-card">
           <span>Average Score</span>
-          <h2>
-            {ideas.length
-              ? Math.round(ideas.reduce((sum, i) => sum + i.score, 0) / ideas.length)
-              : 0}
-          </h2>
+          <h2>{avgScore != null ? avgScore : "—"}</h2>
         </div>
       </div>
 
@@ -98,7 +121,7 @@ function MyIdeas({ onNewIdea }) {
           <div className="ideas-search">
             <Search size={18} />
             <input
-              placeholder="Search your ideas..."
+              placeholder="Search your ideas by name, category, or city..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -116,67 +139,91 @@ function MyIdeas({ onNewIdea }) {
         </div>
 
         <div className="ideas-table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>STARTUP IDEA</th>
-                <th>CATEGORY</th>
-                <th>VALIDATION SCORE</th>
-                <th>STATUS</th>
-                <th>ACTIONS</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {filteredIdeas.map((idea) => (
-                <tr key={idea.id}>
-                  <td>
-                    <strong>{idea.name}</strong>
-                    <small className="idea-description">{idea.description}</small>
-                  </td>
-                  <td>{idea.category}</td>
-                  <td>
-                    <div className="score-cell">
-                      <div className="mini-progress">
-                        <i style={{ width: `${idea.score}%` }} />
-                      </div>
-                      <strong>{idea.score}</strong>
-                    </div>
-                  </td>
-                  <td>
-                    <span className={`status ${
-                      idea.score >= 80 ? "green" :
-                      idea.score >= 70 ? "blue" : "orange"
-                    }`}>
-                      {idea.status}
-                    </span>
-                  </td>
-                  <td>
-                    <button
-                      className="more-button"
-                      title="Edit idea"
-                      onClick={() => alert("Edit feature coming next!")}
-                    >
-                      <Pencil size={16} />
-                    </button>
-                    <button
-                      className="more-button"
-                      title="Delete idea"
-                      onClick={() => deleteIdea(idea.id)}
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </td>
+          {loading ? (
+            <div className="empty-ideas">
+              <p>Loading your ideas from database...</p>
+            </div>
+          ) : (
+            <table>
+              <thead>
+                <tr>
+                  <th>STARTUP IDEA</th>
+                  <th>CATEGORY</th>
+                  <th>LOCATION</th>
+                  <th>STATUS</th>
+                  <th>ACTIONS</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
 
-          {filteredIdeas.length === 0 && (
+              <tbody>
+                {filteredIdeas.map((idea) => {
+                  const score = idea.validationScore;
+                  const statusClass =
+                    score >= 80
+                      ? "green"
+                      : score >= 60 || idea.status === "Promising"
+                        ? "blue"
+                        : "orange";
+                  return (
+                    <tr key={idea.id}>
+                      <td>
+                        <strong>{idea.name}</strong>
+                        <small className="idea-description">{idea.description}</small>
+                      </td>
+                      <td>{idea.category}</td>
+                      <td>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                          <MapPin size={13} />
+                          {idea.location || (idea.pinCode ? `PIN ${idea.pinCode}` : "India")}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={`status ${statusClass}`}>{idea.status}</span>
+                      </td>
+                      <td>
+                        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                          {onCheckCompetitors && (
+                            <button
+                              className="more-button"
+                              title="Scan real-time 2 km competitors"
+                              onClick={() => onCheckCompetitors(idea)}
+                              style={{
+                                width: "auto",
+                                padding: "6px 10px",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: 5,
+                                fontSize: 12,
+                                fontWeight: 600,
+                                color: "#5b43d6",
+                                background: "#f3f0ff",
+                                borderRadius: 8,
+                              }}
+                            >
+                              <Radar size={14} /> 2km Scan
+                            </button>
+                          )}
+                          <button
+                            className="more-button"
+                            title="Delete idea"
+                            onClick={() => deleteIdea(idea.id)}
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+
+          {!loading && filteredIdeas.length === 0 && (
             <div className="empty-ideas">
               <Lightbulb size={30} />
               <h3>No ideas found</h3>
-              <p>Try another search or filter.</p>
+              <p>Click "Add New Idea" to save your first startup idea and scan real competitors.</p>
             </div>
           )}
         </div>
