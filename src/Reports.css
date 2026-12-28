@@ -145,24 +145,46 @@
 }
 
 .reports-generate-card {
-  padding: 18px;
+  padding: 22px;
   margin-bottom: 20px;
 }
 
-.reports-generate-row {
+.reports-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.reports-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reports-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4b5066;
+}
+
+.reports-field input,
+.reports-field select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid #e0e3ed;
+  background: #fff;
+  color: #25263b;
+  font-size: 14px;
+  min-width: 0;
+}
+
+.reports-controls-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   align-items: center;
-}
-
-.reports-generate-select,
-.reports-generate-input {
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid #e0e3ed;
-  min-width: 0;
-  flex: 1 1 200px;
+  margin-top: 16px;
 }
 
 .reports-generate-btn {
@@ -170,6 +192,18 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
+}
+
+@media (max-width: 960px) {
+  .reports-controls-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .reports-controls-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 750px) {
@@ -204,5 +238,178 @@
 
   .reports-search {
     max-width: 100%;
+  }
+}
+
+/* Structured Report Viewer */
+.report-viewer-panel {
+  padding: 24px;
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+
+.report-viewer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eceef4;
+  margin-bottom: 16px;
+}
+
+.report-share-banner {
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  color: #312e81;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 16px;
+  word-break: break-all;
+}
+
+.report-section-block {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #f0f1f5;
+}
+
+.report-section-block:first-of-type {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.report-section-block h4 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: #25263b;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.report-section-block p,
+.report-section-block li {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #4b5066;
+}
+
+.report-section-block ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.report-ai-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+
+.report-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.report-sub-card {
+  padding: 14px;
+  border: 1px solid #e7e8f0;
+  border-radius: 10px;
+  background: #fafbfe;
+}
+
+.report-sub-card h5 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #25263b;
+}
+
+.report-mini-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.report-mini-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.report-mini-table th,
+.report-mini-table td {
+  padding: 10px;
+  border-bottom: 1px solid #eceef4;
+  text-align: left;
+}
+
+/* Dark Mode for Reports */
+body.dark-theme .reports-search {
+  background: #374151 !important;
+  border-color: #4b5563 !important;
+  color: #cbd5e1 !important;
+}
+
+body.dark-theme .reports-search input {
+  background: transparent !important;
+  border: 0 !important;
+  color: #f9fafb !important;
+}
+
+body.dark-theme .report-view-button {
+  background: #2d3748 !important;
+  border-color: #4b5563 !important;
+  color: #e5e7eb !important;
+}
+
+body.dark-theme .report-view-button:hover {
+  background: #3b3763 !important;
+  border-color: #7c62ea !important;
+  color: #f3f0ff !important;
+}
+
+body.dark-theme .report-sub-card {
+  background: #273244 !important;
+  border-color: #3f4b5f !important;
+}
+
+body.dark-theme .report-sub-card h5,
+body.dark-theme .report-section-block h4 {
+  color: #f9fafb !important;
+}
+
+body.dark-theme .report-section-block p,
+body.dark-theme .report-section-block li {
+  color: #cbd5e1 !important;
+}
+
+body.dark-theme .report-viewer-head,
+body.dark-theme .report-section-block,
+body.dark-theme .report-mini-table th,
+body.dark-theme .report-mini-table td {
+  border-color: #374151 !important;
+}
+
+body.dark-theme .report-share-banner {
+  background: #272b4d !important;
+  border-color: #4f46e5 !important;
+  color: #e0e7ff !important;
+}
+
+@media (max-width: 750px) {
+  .report-two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .reports-table-wrap table {
+    min-width: 620px;
   }
 }

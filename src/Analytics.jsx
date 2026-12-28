@@ -16,6 +16,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { api } from "./api/client.js";
+import { formatEnumLabel } from "./utils/textUtils.js";
 
 export default function Analytics() {
   const [summary, setSummary] = useState(null);
@@ -40,7 +41,10 @@ export default function Analytics() {
     );
   }
 
-  const providerData = summary?.researchByProvider || [];
+  const providerData = (summary?.researchByProvider || []).map((item) => ({
+    ...item,
+    label: formatEnumLabel(item.name),
+  }));
   const businessData = (summary?.businessesByCategory || []).slice(0, 8);
 
   return (
@@ -48,7 +52,7 @@ export default function Analytics() {
       <div className="eyebrow">PERFORMANCE OVERVIEW</div>
       <h1 className="analytics-title">Analytics</h1>
       <p className="analytics-subtitle">
-        Real counts from your TiDB Cloud database across ideas, market research items, and discovered local businesses.
+        Real counts from your MySQL database across ideas, market research items, and discovered local businesses.
       </p>
 
       {error && (
@@ -88,9 +92,9 @@ export default function Analytics() {
           <div className="analytics-chart">
             {providerData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={providerData}>
+                <BarChart data={providerData} margin={{ bottom: 26 }}>
                   <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                  <XAxis dataKey="label" interval={0} angle={-18} textAnchor="end" height={58} tick={{ fontSize: 10 }} />
                   <YAxis />
                   <Tooltip />
                   <Bar dataKey="count" fill="#6366f1" radius={[6, 6, 0, 0]} />
@@ -106,13 +110,13 @@ export default function Analytics() {
 
         <div className="panel analytics-chart-panel">
           <h3>Discovered Local Businesses by Category</h3>
-          <p className="analytics-description">Real OpenStreetMap entities persisted in TiDB</p>
+          <p className="analytics-description">Real OpenStreetMap entities persisted in MySQL</p>
           <div className="analytics-chart">
             {businessData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={businessData}>
+                <BarChart data={businessData} margin={{ left: 26, bottom: 32 }}>
                   <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                  <XAxis dataKey="name" interval={0} angle={-20} textAnchor="end" height={72} tick={{ fontSize: 9.5 }} />
                   <YAxis />
                   <Tooltip />
                   <Bar dataKey="count" fill="#14b8a6" radius={[6, 6, 0, 0]} />

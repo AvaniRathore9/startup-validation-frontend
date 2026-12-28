@@ -6,8 +6,10 @@ const MAX_LOCAL_CACHE_ENTRIES = 1500;
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "CODE", "PRE", "SVG", "MATH"]);
 const EXACT_NO_TRANSLATE = new Set([
   "FirstCheck",
+  "Firstcheck",
   "FirstCheck.",
   "FirstCheck Admin",
+  "MySQL",
   "TiDB Cloud",
   "OSM",
   "OpenStreetMap",
@@ -214,17 +216,7 @@ class DomTranslatorEngine {
     if (!this.titleSource) {
       this.titleSource = document.title || "Firstcheck | Startup Validation Platform";
     }
-    if (this.lang === "en") {
-      document.title = this.titleSource;
-      return;
-    }
-    const cache = this.getLangCache(this.lang);
-    const hit = cache.get(this.titleSource);
-    if (hit) {
-      document.title = hit;
-    } else {
-      this.queueText(this.titleSource);
-    }
+    document.title = this.titleSource;
   }
 
   applySubtree(root) {

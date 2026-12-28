@@ -12,6 +12,7 @@ export default function UserProfile({ onUserUpdated }) {
     bio: "",
     profilePhoto: "",
   });
+  const [savedProfile, setSavedProfile] = useState(null);
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState("");
@@ -21,7 +22,10 @@ export default function UserProfile({ onUserUpdated }) {
     api
       .getProfile()
       .then((res) => {
-        if (res?.user) setProfile(res.user);
+        if (res?.user) {
+          setProfile(res.user);
+          setSavedProfile(res.user);
+        }
       })
       .catch((err) => setError(err.message || "Could not load profile."))
       .finally(() => setLoading(false));
@@ -59,6 +63,7 @@ export default function UserProfile({ onUserUpdated }) {
       });
       if (res?.user) {
         setProfile(res.user);
+        setSavedProfile(res.user);
         if (onUserUpdated) onUserUpdated(res.user);
       }
       setEditing(false);
@@ -85,18 +90,41 @@ export default function UserProfile({ onUserUpdated }) {
           <p>Manage your personal information</p>
         </div>
 
-        <button
-          className="profile-edit-btn"
-          onClick={() => (editing ? saveProfile() : setEditing(true))}
-        >
-          {editing ? (
-            <>
-              <Save size={16} /> Save Profile
-            </>
-          ) : (
-            "Edit Profile"
+        <div style={{ display: "flex", gap: 10 }}>
+          {editing && (
+            <button
+              type="button"
+              className="report-view-button"
+              onClick={() => {
+                if (savedProfile) setProfile(savedProfile);
+                setError("");
+                setMsg("");
+                setEditing(false);
+              }}
+            >
+              Cancel
+            </button>
           )}
-        </button>
+          <button
+            className="profile-edit-btn"
+            onClick={() => {
+              if (editing) {
+                saveProfile();
+              } else {
+                setSavedProfile(profile);
+                setEditing(true);
+              }
+            }}
+          >
+            {editing ? (
+              <>
+                <Save size={16} /> Save Profile
+              </>
+            ) : (
+              "Edit Profile"
+            )}
+          </button>
+        </div>
       </div>
 
       {msg && (

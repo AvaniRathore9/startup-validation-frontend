@@ -10,6 +10,7 @@ import {
   Database,
 } from "lucide-react";
 import { api } from "./api/client.js";
+import { decodeHtmlEntities, formatEnumLabel } from "./utils/textUtils.js";
 
 const FREE_RESEARCH_SOURCES = [
   "ITUNES_APPS",
@@ -116,7 +117,7 @@ function MarketResearch() {
               </div>
               <h2>{result.totalResults}</h2>
               <div className="stat-foot">
-                {result.cached ? "Served from TiDB cache" : "Fetched live now"}
+                {result.cached ? "Served from MySQL cache" : "Fetched live now"}
               </div>
             </div>
 
@@ -154,7 +155,7 @@ function MarketResearch() {
             <div className="panel market-opportunities" key={provider} style={{ marginTop: 20 }}>
               <div className="panel-header">
                 <div>
-                  <h3>{provider.replaceAll("_", " ")}</h3>
+                  <h3>{formatEnumLabel(provider)}</h3>
                   <p>{items.length} real results retrieved</p>
                 </div>
                 <span className="status green">Live Data</span>
@@ -165,9 +166,9 @@ function MarketResearch() {
                   <div className="opportunity-item" key={`${provider}-${idx}`}>
                     <div className="opportunity-icon"><Globe size={18} /></div>
                     <div style={{ flex: 1 }}>
-                      <strong>{item.title}</strong>
+                      <strong>{decodeHtmlEntities(item.title)}</strong>
                       {item.description && (
-                        <p style={{ margin: "4px 0" }}>{item.description.slice(0, 220)}</p>
+                        <p style={{ margin: "4px 0" }}>{decodeHtmlEntities(item.description).slice(0, 220)}</p>
                       )}
                       {item.url && (
                         <a
@@ -193,30 +194,50 @@ function MarketResearch() {
         </>
       )}
 
-      {macro && Array.isArray(macro.indicators) && macro.indicators.length > 0 && (
-        <div className="panel market-opportunities" style={{ marginTop: 22 }}>
-          <div className="panel-header">
-            <div>
-              <h3>India Macro Context (World Bank Open Data)</h3>
-              <p>Live economic indicators for India market sizing</p>
-            </div>
-            <span className="status blue">WORLD BANK</span>
-          </div>
-          <div className="opportunity-list">
-            {macro.indicators.slice(0, 4).map((ind, idx) => (
-              <div className="opportunity-item" key={idx}>
-                <div className="opportunity-icon"><Database size={18} /></div>
-                <div>
-                  <strong>{ind.name || ind.indicator}</strong>
-                  <p>
-                    {ind.value != null ? String(ind.value) : "N/A"} ({ind.year || "Latest"})
-                  </p>
-                </div>
+      {(() => {
+        const macroItems = macro
+          ? Array.isArray(macro.indicators)
+            ? macro.indicators
+            : [
+                macro.gdpGrowthAnnualPct,
+                macro.internetUsersPctPopulation,
+                macro.urbanPopulationPct,
+              ].filter(Boolean)
+          : [];
+        if (macroItems.length === 0) return null;
+        return (
+          <div className="panel market-opportunities" style={{ marginTop: 22 }}>
+            <div className="panel-header">
+              <div>
+                <h3>India Macro Context (World Bank Open Data)</h3>
+                <p>Live economic indicators for India market sizing</p>
               </div>
-            ))}
+              <span className="status blue">WORLD BANK</span>
+            </div>
+            <div className="opportunity-list">
+              {macroItems.slice(0, 4).map((ind, idx) => {
+                const rawVal = Number(ind.value);
+                const formattedVal = Number.isFinite(rawVal)
+                  ? `${rawVal.toFixed(2)}%`
+                  : ind.value != null
+                    ? String(ind.value)
+                    : "N/A";
+                return (
+                  <div className="opportunity-item" key={idx}>
+                    <div className="opportunity-icon"><Database size={18} /></div>
+                    <div>
+                      <strong>{ind.name || ind.indicator}</strong>
+                      <p>
+                        {formattedVal} ({ind.year || "Latest"})
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       <p className="market-disclaimer">
         {result?.dataAccuracyNote ||

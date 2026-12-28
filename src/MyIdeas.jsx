@@ -5,6 +5,7 @@ import {
   Plus,
   Lightbulb,
   Filter,
+  Pencil,
   Trash2,
   MapPin,
   Radar,
@@ -17,6 +18,36 @@ function MyIdeas({ ideas: externalIdeas, onIdeasChanged, onNewIdea, onCheckCompe
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
+  const [editingIdea, setEditingIdea] = useState(null);
+  const [savingEdit, setSavingEdit] = useState(false);
+
+  const saveEditIdea = async (e) => {
+    e.preventDefault();
+    if (!editingIdea) return;
+    if (!editingIdea.name?.trim() || !editingIdea.category?.trim() || !editingIdea.description?.trim()) {
+      setError("Name, category, and description are required.");
+      return;
+    }
+    setSavingEdit(true);
+    setError("");
+    try {
+      const updated = await api.updateIdea(editingIdea.id, {
+        name: editingIdea.name.trim(),
+        category: editingIdea.category.trim(),
+        description: editingIdea.description.trim(),
+        location: editingIdea.location?.trim() || "",
+        status: editingIdea.status || "Needs research",
+      });
+      const next = ideas.map((i) => (i.id === updated.id ? updated : i));
+      setIdeas(next);
+      if (onIdeasChanged) onIdeasChanged(next);
+      setEditingIdea(null);
+    } catch (err) {
+      setError(err.message || "Failed to update idea.");
+    } finally {
+      setSavingEdit(false);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -167,12 +198,12 @@ function MyIdeas({ ideas: externalIdeas, onIdeasChanged, onNewIdea, onCheckCompe
                   return (
                     <tr key={idea.id}>
                       <td>
-                        <strong>{idea.name}</strong>
+                        <strong data-no-translate="true">{idea.name}</strong>
                         <small className="idea-description">{idea.description}</small>
                       </td>
                       <td>{idea.category}</td>
                       <td>
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }} data-no-translate="true">
                           <MapPin size={13} />
                           {idea.location || (idea.pinCode ? `PIN ${idea.pinCode}` : "India")}
                         </span>
@@ -205,6 +236,13 @@ function MyIdeas({ ideas: externalIdeas, onIdeasChanged, onNewIdea, onCheckCompe
                           )}
                           <button
                             className="more-button"
+                            title="Edit idea"
+                            onClick={() => setEditingIdea({ ...idea })}
+                          >
+                            <Pencil size={15} />
+                          </button>
+                          <button
+                            className="more-button"
                             title="Delete idea"
                             onClick={() => deleteIdea(idea.id)}
                           >
@@ -228,6 +266,75 @@ function MyIdeas({ ideas: externalIdeas, onIdeasChanged, onNewIdea, onCheckCompe
           )}
         </div>
       </div>
+
+      {editingIdea && (
+        <div className="panel" style={{ padding: 22, marginTop: 20 }}>
+          <h3 style={{ marginTop: 0 }}>Edit Startup Idea</h3>
+          <form onSubmit={saveEditIdea} style={{ display: "grid", gap: 12, maxWidth: 640 }}>
+            <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 13 }}>
+              Idea Name
+              <input
+                value={editingIdea.name || ""}
+                onChange={(e) => setEditingIdea((p) => ({ ...p, name: e.target.value }))}
+                style={{ padding: "9px 12px", borderRadius: 8, border: "1px solid #d7dae5" }}
+                required
+              />
+            </label>
+            <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 13 }}>
+              Category
+              <input
+                value={editingIdea.category || ""}
+                onChange={(e) => setEditingIdea((p) => ({ ...p, category: e.target.value }))}
+                style={{ padding: "9px 12px", borderRadius: 8, border: "1px solid #d7dae5" }}
+                required
+              />
+            </label>
+            <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 13 }}>
+              Location
+              <input
+                value={editingIdea.location || ""}
+                onChange={(e) => setEditingIdea((p) => ({ ...p, location: e.target.value }))}
+                style={{ padding: "9px 12px", borderRadius: 8, border: "1px solid #d7dae5" }}
+              />
+            </label>
+            <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 13 }}>
+              Description
+              <textarea
+                rows={3}
+                value={editingIdea.description || ""}
+                onChange={(e) => setEditingIdea((p) => ({ ...p, description: e.target.value }))}
+                style={{ padding: "9px 12px", borderRadius: 8, border: "1px solid #d7dae5" }}
+                required
+              />
+            </label>
+            <label style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: 13 }}>
+              Status
+              <select
+                value={editingIdea.status || "Needs research"}
+                onChange={(e) => setEditingIdea((p) => ({ ...p, status: e.target.value }))}
+                style={{ padding: "9px 12px", borderRadius: 8, border: "1px solid #d7dae5" }}
+              >
+                <option value="Needs research">Needs research</option>
+                <option value="Promising">Promising</option>
+                <option value="High potential">High potential</option>
+                <option value="Validated">Validated</option>
+              </select>
+            </label>
+            <div style={{ display: "flex", gap: 10 }}>
+              <button type="submit" className="primary-button" disabled={savingEdit}>
+                {savingEdit ? "Saving..." : "Save Changes"}
+              </button>
+              <button
+                type="button"
+                className="report-view-button"
+                onClick={() => setEditingIdea(null)}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

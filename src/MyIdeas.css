@@ -102,6 +102,20 @@
   cursor: pointer;
 }
 
+body.dark-theme .ideas-search,
+body.dark-theme .ideas-filter {
+  background: #374151 !important;
+  border-color: #4b5563 !important;
+  color: #cbd5e1 !important;
+}
+
+body.dark-theme .ideas-search input,
+body.dark-theme .ideas-filter select {
+  background: transparent !important;
+  border: 0 !important;
+  color: #f9fafb !important;
+}
+
 .ideas-table-wrap {
   width: 100%;
   overflow-x: auto;

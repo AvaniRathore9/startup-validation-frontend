@@ -9,6 +9,7 @@ import {
   CreditCard,
   Settings,
   Bell,
+  MessageSquare,
   Plus,
   ArrowUpRight,
   TrendingUp,
@@ -36,6 +37,7 @@ import LandingPage from "./LandingPage.jsx";
 import Login from "./Login.jsx";
 import Subscription from "./Subscription.jsx";
 import SettingsPage from "./Settings.jsx";
+import FeedbackSupport from "./FeedbackSupport.jsx";
 import { api } from "./api/client.js";
 import LanguageSwitcher from "./components/LanguageSwitcher.jsx";
 import { useLanguage } from "./i18n/LanguageContext.jsx";
@@ -62,6 +64,19 @@ function App() {
   const [summary, setSummary] = useState(null);
   const [competitorTargetIdea, setCompetitorTargetIdea] = useState(null);
   const [competitorInitialLive, setCompetitorInitialLive] = useState(null);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  const loadNotifications = async () => {
+    try {
+      const res = await api.listNotifications();
+      setNotifications(Array.isArray(res?.notifications) ? res.notifications : []);
+      setUnreadCount(Number(res?.unreadCount || 0));
+    } catch {
+      // Ignore transient notification fetch errors
+    }
+  };
 
   const loadWorkspaceData = async () => {
     try {
@@ -78,15 +93,35 @@ function App() {
 
   useEffect(() => {
     api
-      .getCurrentUser()
+      .getAuthStatus()
       .then((res) => {
-        if (res?.user) {
+        if (res?.authenticated && res?.user) {
           setUser(res.user);
+        } else {
+          setUser(null);
         }
       })
       .catch(() => setUser(null))
       .finally(() => setCheckingAuth(false));
   }, []);
+
+  useEffect(() => {
+    if (!user || String(user.role).toUpperCase() === "ADMIN") {
+      return;
+    }
+    let cancelled = false;
+    api
+      .listNotifications()
+      .then((res) => {
+        if (cancelled) return;
+        setNotifications(Array.isArray(res?.notifications) ? res.notifications : []);
+        setUnreadCount(Number(res?.unreadCount || 0));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   useEffect(() => {
     document.body.classList.toggle("dark-theme", Boolean(user && user.theme === "Dark"));
@@ -248,6 +283,15 @@ function App() {
             <CreditCard size={19} /><span>Subscription</span>
           </button>
           <button
+            className={`nav-item ${active === "Feedback & Support" ? "active" : ""}`}
+            onClick={() => {
+              setActive("Feedback & Support");
+              setMenuOpen(false);
+            }}
+          >
+            <MessageSquare size={19} /><span>Feedback &amp; Support</span>
+          </button>
+          <button
             className={`nav-item ${active === "Settings" ? "active" : ""}`}
             onClick={() => {
               setActive("Settings");
@@ -300,9 +344,72 @@ function App() {
           </div>
           <div className="top-actions">
             <LanguageSwitcher variant="topbar" />
-            <button className="icon-button notification" onClick={() => setActive("Reports")}>
-              <Bell size={19} />
-            </button>
+            <div className="notif-wrap" style={{ position: "relative" }}>
+              <button
+                type="button"
+                className="icon-button notification"
+                aria-label="Notifications"
+                onClick={() => {
+                  const next = !notifOpen;
+                  setNotifOpen(next);
+                  if (next) loadNotifications();
+                }}
+              >
+                <Bell size={19} />
+                {unreadCount > 0 && (
+                  <span className="notif-badge" data-no-translate="true">
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </span>
+                )}
+              </button>
+              {notifOpen && (
+                <div className="notif-dropdown">
+                  <div className="notif-dropdown-head">
+                    <strong>Notifications</strong>
+                    {unreadCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await api.markAllNotificationsRead().catch(() => {});
+                          setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+                          setUnreadCount(0);
+                        }}
+                      >
+                        Mark all read
+                      </button>
+                    )}
+                  </div>
+                  {notifications.length === 0 ? (
+                    <p className="notif-empty">No notifications yet.</p>
+                  ) : (
+                    <div className="notif-list">
+                      {notifications.slice(0, 8).map((n) => (
+                        <button
+                          key={n.id}
+                          type="button"
+                          className={`notif-item ${n.read ? "" : "unread"}`}
+                          onClick={async () => {
+                            if (!n.read) {
+                              await api.markNotificationRead(n.id).catch(() => {});
+                              setNotifications((prev) =>
+                                prev.map((item) => (item.id === n.id ? { ...item, read: true } : item))
+                              );
+                              setUnreadCount((c) => Math.max(0, c - 1));
+                            }
+                            setNotifOpen(false);
+                            if (n.referenceType === "REPORT") setActive("Reports");
+                            else if (n.referenceType === "FEEDBACK") setActive("Feedback & Support");
+                          }}
+                        >
+                          <strong>{n.title}</strong>
+                          <span>{n.message}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
             <div className="top-avatar" style={{ overflow: "hidden" }} data-no-translate="true">
               {user.profilePhoto ? (
                 <img src={user.profilePhoto} alt={displayName} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
@@ -321,6 +428,13 @@ function App() {
               ideas={ideas}
               onIdeasChanged={(next) => {
                 setIdeas(next);
+                if (
+                  competitorTargetIdea &&
+                  !next.some((i) => i.id === competitorTargetIdea.id)
+                ) {
+                  setCompetitorTargetIdea(null);
+                  setCompetitorInitialLive(null);
+                }
                 loadWorkspaceData();
               }}
               onNewIdea={() => setActive("New Idea")}
@@ -345,6 +459,8 @@ function App() {
             <Reports ideas={ideas} />
           ) : active === "Subscription" ? (
             <Subscription />
+          ) : active === "Feedback & Support" ? (
+            <FeedbackSupport />
           ) : active === "Settings" ? (
             <SettingsPage onUserUpdated={(u) => setUser((prev) => ({ ...prev, ...u }))} />
           ) : active === "New Idea" ? (
@@ -368,7 +484,7 @@ function App() {
                 <div>
                   <div className="eyebrow"><Sparkles size={14} /> YOUR STARTUP COMMAND CENTER</div>
                   <h1>Welcome, <bdi data-no-translate="true">{firstName}</bdi> <span>✦</span></h1>
-                  <p>Here is your live startup validation workspace powered by TiDB Cloud.</p>
+                  <p>Here is your live startup validation workspace backed by MySQL.</p>
                 </div>
                 <button className="primary-button" onClick={() => setActive("New Idea")}>
                   <Plus size={18} /> Validate a new idea
@@ -395,7 +511,7 @@ function App() {
                     <span>Total Ideas</span><div className="stat-icon purple"><Lightbulb /></div>
                   </div>
                   <h2>{summary?.totalIdeas ?? ideas.length}</h2>
-                  <div className="stat-foot">Saved in TiDB Cloud</div>
+                  <div className="stat-foot">Saved in MySQL</div>
                 </div>
 
                 <div className="stat-card">
